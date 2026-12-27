@@ -27,13 +27,15 @@ python -m pip install -r training/requirements.txt
 python -m training verify --smoke
 ```
 
-The smoke check runs a CPU forward and backward pass, checks gradients on all student tensors, verifies the weights stayed fixed and tests saving and reloading a temporary PEFT checkpoint. By default it uses a generated tone. Its loss is a software check and carries no transcription-quality information. Supply `--data data/train.jsonl` to use the first training clip instead. This can take a few minutes on a laptop.
+The smoke check runs a CPU forward and backward pass, checks gradients on all student tensors, verifies the weights stayed fixed and tests saving and reloading a temporary PEFT checkpoint. By default it uses a generated tone. Its loss is a software check and carries no transcription-quality information. Supply `--data ../scribe-training/train.jsonl` to use the first training clip instead. This can take a few minutes on a laptop.
 
 Once dependencies and release assets are present, the commands run offline. They load architecture and tokenizer metadata from the local runtime without fetching the original full-size model. Training expands the compact weights to BF16 in memory, so its RAM and VRAM requirements exceed inference.
 
 ## Prepare your own English speech
 
-Use recordings and accurate human transcripts that you have permission to use. Create UTF-8 JSON Lines files, one object per line. These examples illustrate the format. No recordings are bundled.
+Use recordings you have permission to train on. Keep the audio, manifests and run directories outside the checkout. A manifest contains the full transcript. Even an opaque speaker ID can link clips across runs. If you need to [report a problem](../SECURITY.md), reproduce it with a made-up sentence and a fresh speaker ID.
+
+The commands below use a sibling directory named `scribe-training`. Create UTF-8 `train.jsonl` and `dev.jsonl` files there, with one object per line. Use accurate human transcripts. No recordings are bundled.
 
 ```jsonl
 {"id":"rec-01","audio":"audio/001.wav","text":"We should leave at six.","split":"train","speaker":"reader-a"}
@@ -47,7 +49,7 @@ Use recordings and accurate human transcripts that you have permission to use. C
 - The optional `pool` field defaults to `main`. Use `auxiliary` for a second source and `dialogue` for conversational examples. Dialogue sampling requires both other pools. A single main pool is sufficient for ordinary fine-tuning.
 
 ```sh
-python -m training check-data --data data/train.jsonl --held-out data/dev.jsonl
+python -m training check-data --data ../scribe-training/train.jsonl --held-out ../scribe-training/dev.jsonl
 ```
 
 This reads each file, checks durations and sample ranges, and rejects silence, duplicate IDs, duplicate decoded audio and overlap of known speakers, IDs or audio between splits. Matching exact waveform hashes cannot catch every re-encoding, excerpt or shared speaker. Keep related recordings, sessions and speakers together when constructing splits. The audit reports counts and fingerprints. Training repeats the audit and rechecks every waveform as it is loaded.
@@ -55,7 +57,7 @@ This reads each file, checks durations and sample ranges, and rejects silence, d
 ## Train an adapter
 
 ```sh
-python -m training train --data data/train.jsonl --held-out data/dev.jsonl --output runs/local
+python -m training train --data ../scribe-training/train.jsonl --held-out ../scribe-training/dev.jsonl --output ../scribe-training/runs/local
 ```
 
 Start with a fresh output directory. The default schedule saves `s0320`, `s0640` and `s0960`. For a small corpus, shorten the run with `--steps` and `--save-every` to limit repeated exposure. The last step always saves a checkpoint. If GPU memory is tight, reduce `--max-batch` and `--batch-seconds`. These affect the optimization trajectory.
@@ -78,7 +80,7 @@ Mark only verified training excerpts with the JSON boolean `verified_cut` and a 
 Provide a separate `--held-out` manifest with different speakers and recordings. This option requires stable speaker IDs on both splits. Give held-out excerpts their original `parent_id` and omit the training marker. Keep original recordings and all their excerpts on one side of the split. Exclude the original version of each training cut from the training manifest. The audit checks declared IDs, sources, speakers and audio hashes. Only your review can establish word alignment.
 
 ```sh
-python -m training train --anchor-body --data data/train.jsonl --held-out data/dev.jsonl --output runs/focused --teacher 0.92 --aux-fraction 0.47 --augmentation 0.25 --lr 0.000012 --steps 560 --save-every 560 --random-seed 8911
+python -m training train --anchor-body --data ../scribe-training/train.jsonl --held-out ../scribe-training/dev.jsonl --output ../scribe-training/runs/focused --teacher 0.92 --aux-fraction 0.47 --augmentation 0.25 --lr 0.000012 --steps 560 --save-every 560 --random-seed 8911
 ```
 
 The example targets a 47% excerpt share when the auxiliary pool contains only cuts and no dialogue pool is present. Only the marker controls the loss. The first two supervised token positions of a marked row receive five times the usual weight and a 90% label, 10% clean-teacher target. These are tokenizer positions and may cover parts of words. Prompt, padding and end tokens receive no extra emphasis. Every other supervised position uses the configured teacher fraction, which must be strictly between zero and one. The loss divides by the sum of token weights.
@@ -90,10 +92,10 @@ Without `--anchor-body`, the extra metadata is ignored and the original objectiv
 Use the same held-out clips and order for both runs. These commands use greedy CPU decoding with the training model and print aggregate raw and normalized word error rates. Labels stay with the scorer. Audio must follow the 1–21 second training format. The [scoring definitions](../evaluation/README.md#reading-the-scores) are shared with the native evaluator. The native beam search, voice detector and ranker are outside this test.
 
 ```sh
-python -m training.score data/dev.jsonl
-python -m training.score data/dev.jsonl --seed runs/local/s0960
-python -m training verify --seed runs/local/s0960
-python -m training train --seed runs/local/s0960 --data data/train.jsonl --held-out data/dev.jsonl --output runs/continued
+python -m training.score ../scribe-training/dev.jsonl
+python -m training.score ../scribe-training/dev.jsonl --seed ../scribe-training/runs/local/s0960
+python -m training verify --seed ../scribe-training/runs/local/s0960
+python -m training train --seed ../scribe-training/runs/local/s0960 --data ../scribe-training/train.jsonl --held-out ../scribe-training/dev.jsonl --output ../scribe-training/runs/continued
 ```
 
 Keep `adapter_config.json`, `adapter_model.safetensors` and `native.sha256` together. The last file binds the checkpoint to the exact metadata and weight block hashes used in training. The original Hugging Face model has different weights. Use the local reconstruction for faithful checkpoint comparisons.

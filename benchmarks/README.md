@@ -1,6 +1,26 @@
-# Pico Scribe v1.0.0 benchmarks
+# Reproduce the Pico Scribe benchmarks
 
-[Performance data](performance.json) covers 256 LibriSpeech files. [Open ASR accuracy](accuracy.json) covers seven separate datasets. The two evaluations use different recordings and scoring rules.
+The GPU comparison and the English accuracy evaluation use different recordings and scoring rules. Studio v1.0.1 uses the v1.0.0 checkpoint. Its browser speed meter measures each take separately.
+
+| Question | Where to look |
+|---|---|
+| Can I try this without using the command line? | [Windows benchmark kit](../quickcheck/) · extract the ZIP and double-click **Run benchmark.cmd** |
+| How fast was each engine on the same audio? | [Timing report](performance.json) · use `same_session_recheck` for the single Pico Scribe pass |
+| How much did the timings vary? | [Second run](replication.json) · [differences by engine](../BENCHMARKS.md#replication-with-the-published-cli) |
+| How often did the models miss words? | [Seven English datasets](../OPEN_ASR.md) · [error counts](accuracy.json) |
+| What went into each pass? | [File order and hashes](utterances.csv) · [checkpoint revisions](protocol.py) |
+| How do I check the published results? | [Recorded fingerprints](evidence.json) · [verification code](../verify_release.py) |
+
+## Check the checkout without a GPU
+
+From the repository root, run these commands with Python 3.12. They use the standard library and require no model download.
+
+```sh
+python verify_release.py
+python -m unittest discover -s benchmarks/tests -v
+```
+
+The verifier checks that the source, inputs and reports match the recorded fingerprints. The tests also compare edit counts and model sizes between the two published sessions. To measure speed on your machine, [run the GPU comparison](#reproduce-the-measurement).
 
 ## Single pass on the same 256 files
 
@@ -73,14 +93,7 @@ Pico Scribe uses its native CUDA engine and ranking index. The references use th
 
 ## Regression checks
 
-The unit tests and report comparison use the Python standard library. No models, network access or GPU are needed.
-
-```powershell
-python -m unittest discover -s benchmarks/tests -v
-python -m benchmarks compare benchmarks/performance.json benchmarks/performance.json --accuracy benchmarks/accuracy.json benchmarks/accuracy.json
-```
-
-The second command is a self-check. To evaluate a new run, replace the second performance file with the newly generated report. To check a separate Open ASR evaluation, supply both seven-split accuracy files. Omit `--accuracy` when only timing-panel quality is available.
+Pass the baseline first and the new run second. The first command checks timing, memory, storage and the LibriSpeech word errors. The second also checks an independently generated Open ASR report. The GPU run alone does not produce `accuracy.json`.
 
 ```powershell
 python -m benchmarks compare benchmarks/performance.json ..\scribe-run\performance.json

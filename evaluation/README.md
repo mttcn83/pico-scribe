@@ -11,7 +11,7 @@ python setup_model.py
 python -m pip install -r runtime/requirements.txt
 ```
 
-Put recordings in `data/audio/`. Save one UTF-8 JSON object per line in `data/dev.jsonl`. Replace the sample words with exactly what each speaker said, including repeated words and corrections.
+Create a private `scribe-eval` directory beside the checkout. Put recordings in its `audio/` subdirectory and save one UTF-8 JSON object per line in `dev.jsonl`. Replace the sample words with exactly what each speaker said, including repeated words and corrections.
 
 ```jsonl
 {"id":"001","audio":"audio/001.wav","text":"I think, I think we should go."}
@@ -19,8 +19,8 @@ Put recordings in `data/audio/`. Save one UTF-8 JSON object per line in `data/de
 ```
 
 ```sh
-python -m evaluation data/dev.jsonl
-python -m evaluation data/dev.jsonl data/noisy.jsonl --output results.json
+python -m evaluation ../scribe-eval/dev.jsonl
+python -m evaluation ../scribe-eval/dev.jsonl ../scribe-eval/noisy.jsonl --output ../scribe-eval/results.json
 ```
 
 Each manifest uses paths relative to its own directory. Use forward slashes and keep the recordings inside that directory. WAV and FLAC files can be mono or stereo. Each row needs a unique string ID within its manifest and a transcript with at least one word. Extra metadata such as `speaker` and `split` is ignored. A resolved audio path can appear only once per evaluation. The evaluator checks every input before loading the model.
@@ -38,7 +38,7 @@ Only the audio path goes to the recognizer. By default the console shows aggrega
 To compare native runtime builds, run the same held-out recordings in the same order on the same machine. Keep speakers separate from training. Give the GPU a quiet interval, repeat the run and inspect individual errors. Select a second trusted native runtime with `--runtime`. Both runtimes need their own matching model files. To compare external research adapters, use the [PyTorch checkpoint scorer](../training/README.md#compare-and-continue-checkpoints). The native evaluator always uses the packed weights.
 
 ```sh
-python -m evaluation data/dev.jsonl --runtime path/to/other/runtime --output checkpoint.json
+python -m evaluation ../scribe-eval/dev.jsonl --runtime path/to/other/runtime --output ../scribe-eval/checkpoint.json
 ```
 
 ## CPU checks

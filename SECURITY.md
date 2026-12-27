@@ -1,4 +1,26 @@
-# Privacy and security
+# Pico Scribe security policy
+
+**[Report a vulnerability privately on GitHub](https://github.com/mttcn83/pico-scribe/security/advisories/new)** if a problem could expose recordings, transcripts or credentials, compromise a download, or allow unauthorized access to a device. If you're unsure, use the private form. Keep sensitive details out of public issues and pull requests.
+
+For transcription errors, performance regressions and setup problems without a security impact, [open a public issue](https://github.com/mttcn83/pico-scribe/issues). Use a synthetic example and remove personal information.
+
+## Supported versions
+
+Pico Scribe has one rolling release channel. The [latest published version](https://github.com/mttcn83/pico-scribe/releases/latest) is the target for security fixes. Older tags remain available for rollback. Backports are not guaranteed.
+
+Reports are welcome for the hosted and offline Studio, the local server, the CLI, the installer, model files and the experimental [native app SDK](sdk/README.md). For a source build, include the commit ID. If you found the issue on an older version, report it even if you cannot safely retest it.
+
+## What to include
+
+- The affected component, version, operating system and relevant browser or hardware.
+- The steps needed to reproduce the problem, including any required permissions or settings. Use a short synthetic clip if audio matters.
+- What you expected, what happened and who could be affected. For a download mismatch, include the asset name and observed SHA-256.
+
+Test only on systems you own or have permission to test. Avoid disrupting services or accessing anyone else's data. If you encounter private data, stop and describe the exposure without copying the data. Remove credentials, personal paths, real recordings and private transcripts from logs and screenshots before sharing them, even in a private report.
+
+## Coordinating disclosure
+
+Use the private advisory thread for follow-up questions, reproduction details and proposed fixes. Please coordinate public disclosure there so affected users have a chance to update. Check [published advisories](https://github.com/mttcn83/pico-scribe/security/advisories) for affected versions and mitigation guidance.
 
 ## What leaves the device
 
@@ -30,7 +52,3 @@ The release review covered the public Git tree and its history, the release file
 - Reviewed local server binding, request origin checks, allowed paths, audio validation and request limits.
 
 This is a project-maintainer review. It does not certify the absence of vulnerabilities or establish the safety of arbitrary inputs, third-party packages or modified builds.
-
-## Reports
-
-Use [private vulnerability reporting](https://github.com/mttcn83/pico-scribe/security/advisories/new) for security issues. Include the release tag, platform and a minimal reproduction with synthetic data. Keep credentials, recordings and personal logs out of public issues.

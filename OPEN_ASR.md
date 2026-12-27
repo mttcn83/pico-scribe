@@ -17,7 +17,15 @@ These local measurements use the native engine. The browser uses a different dec
 
 ## Interpretation
 
-Each split contributes equally to the mean. Pico Scribe led stock Nano on GigaSpeech and URGENT 2024. Nano led on the other five. Weighting all 1,548,677 words equally, Pico Scribe made 70,337 edits, Nano 70,309 and full Cohere 65,850.
+Each split contributes equally to the mean. Pico Scribe led stock Nano on GigaSpeech and URGENT 2024. Nano led on the other five.
+
+Counting all 1,548,677 reference words equally changes the ordering. Summing the [per-split counts](benchmarks/accuracy.json) gives 178 fewer insertions for Pico Scribe than for stock Nano, offset by 156 more substitutions and 50 more deletions.
+
+| Engine | Substitutions | Deletions | Insertions | Total edits |
+|---|---:|---:|---:|---:|
+| Pico Scribe | 32,817 | 9,943 | 27,577 | 70,337 |
+| Cohere Nano | 32,661 | 9,893 | 27,755 | 70,309 |
+| Full Cohere 2.0 | 29,795 | 9,294 | 26,761 | 65,850 |
 
 The average change relative to Nano was −0.046 percentage points. A paired 95% bootstrap interval from 2,000 draws ran from −0.122 to +0.024 points. The change from full Cohere was +0.683 points, with an interval from +0.590 to +0.783. Resampling used scored recordings within each split, including whole calls for Earnings22. The intervals do not account for shared speakers or repeated experiments.
 
