@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/mttcn83/pico-scribe/security/advisories/new
+    about: Use a private advisory for possible data exposure, unauthorized access or compromised downloads.
+  - name: Security policy
+    url: https://github.com/mttcn83/pico-scribe/security/policy
+    about: Check supported versions, what to include and how to share a safe reproduction.
