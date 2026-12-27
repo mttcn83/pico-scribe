@@ -1,0 +1,168 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pico Scribe · Shoreline artwork</title>
+<style>body{margin:0;background:#fbfcfa}canvas{display:block;width:100%}</style>
+<canvas></canvas>
+<script>
+// Original static artwork for the homepage. Open with ?small for the phone crop.
+// Export the canvas with canvas.toDataURL('image/webp', .92).
+const small = location.search.includes("small");
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const W = small ? 620 : 1800, H = small ? 286 : 512;
+const scale = small ? 2.5 : 2;
+canvas.width = W * scale;
+canvas.height = H * scale;
+ctx.scale(scale,scale);
+let seed = 8064;
+function random(){seed = Math.imul(1664525,seed)+1013904223>>>0;return seed/4294967296}
+const between = (a,b) => a+(b-a)*random();
+function path(points,ink) {
+  ctx.fillStyle=ink;
+  ctx.beginPath();
+  for(const [x,y] of points)ctx.lineTo(x,y);
+  ctx.closePath();ctx.fill()
+}
+function dash(x1,y1,x2,y2,color,width) {
+  ctx.strokeStyle=color;ctx.lineWidth=width;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function circle(x,y,r,ink) {
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=ink;ctx.fill()
+}
+function pine(x,y,h,color) {
+  const lean = between(-.035,.035), w=between(.09,.18);
+  const tip=x+lean*h;
+  const left=[],right=[];
+  path([[tip,y-h],[x+h*.012,y],[x-h*.012,y]],color);
+  for(let i=0;i<2;i++){
+    const side=i?right:left, k=i?1:-1;
+    let t=.015;
+    while (t<.95){
+      const mid=tip-t*lean*h, yy=y-h+t*h;
+      const size=(t+.1)*h*w*between(.5,1.28);
+      side.push([mid+k*size*.37,yy],[mid+k*size,yy+size*.62],
+                [mid+k*size*between(.39,.8), yy+size*.57]);
+      t+=between(.014,.053);
+    }
+  }
+  path([[tip,y-h],...left,...right.reverse()],color);
+}
+function noise(count){
+  const values=Array.from({length:count+2},()=>between(-1,1));
+  return u=>{
+    const pos=u*count, a=Math.floor(pos), d=pos-a;
+    return values[a]+(values[a+1]-values[a])*d*d*(3-2*d)
+  }
+}
+const paper='#fbfcfa', shore=H*.71;
+ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+const sunX=W*(small ? .836 : .85),sunY=H*(small ? .355 : .335),radius=H*.15;
+circle(sunX,sunY,radius,'#f6bc58');
+for(let n=0;n<1800;n++){
+  const x=between(-1,1),y=between(-1,1);
+  if(x*x+y*y<1)circle(sunX+radius*x,sunY+radius*y,.65,'#ffedbe77')
+}
+for(const [sx,sy,len] of [[.108,.255,.068],[.758,.32,.06],[.86,.25,.099],[.035,.31,.099]]){
+  const x=sx*W,y=sy*H,width=W*len;
+  for(let j=0;j<5;j++){
+    const h=between(.006,.015)*H;
+    ctx.fillStyle='#e1ece6';
+    ctx.beginPath();ctx.ellipse(x+width*j/6,y-h/2,width*between(.12,.32),h,0,Math.PI,Math.PI*2);
+    ctx.fill();
+  }
+}
+const hills=[
+  ['#dbeae3',[.28,.20,.23,.32,.45,.45,.56,.61,.64,.70,.63,.58,.54,.38,.46,.31,.28,.13,.085]],
+  ['#bed9ce',[.36,.40,.325,.427,.485,.57,.609,.645,.62,.68,.70,.66,.65,.57,.48,.43,.335,.38,.24]],
+  ['#97c3b3',[.31,.36,.44,.46,.57,.56,.60,.715,.74,.73,.68,.69,.63,.59,.54,.52,.49,.37,.32]],
+  ['#69a693',[.46,.48,.43,.55,.60,.637,.69,.745,.74,.74,.74,.715,.68,.64,.605,.54,.44,.465,.4]]
+];
+for(const [i,[tone,anchors]] of hills.entries()) {
+  const rough=noise(72),fine=noise(261);
+  const points=[];
+  for(let x=0;x<=W;x++){
+    const t=x/W,u=t*(anchors.length-1),k=Math.min(anchors.length-2,Math.floor(u)),z=u-k;
+    const height=(1-z)*anchors[k]+z*anchors[k+1];
+    const y=H*(height + (.017*rough(t)+.006*fine(t))*(.35+Math.abs(t-.5)) + random()*.004);
+    points.push([x,y]);
+  }
+  path([...points,[W,H],[0,H]],tone);
+  ctx.save();ctx.clip();
+  for(let x=-H;x<W+H;x+=i%2?3.8:4.5){
+    dash(x,shore,x+(i%2?-1:1)*H,shore-H,'#ffffff44',.7)
+  }
+  ctx.restore();
+  if(i>=2)for(const [x,y] of points){
+    if(random()<.54)pine(x,y+2,between(3,3+H*(i-1)*.018),tone)
+  }
+}
+// The water is printed in short horizontal cuts with a break under the sun.
+ctx.fillStyle='#c1dfd5';ctx.fillRect(0,shore,W,H-shore);
+for(let y=shore;y<H;y+=1.85){
+  const t=(y-shore)/(H-shore);
+  for(let x=0;x<W;){
+    const len=between(1,22)*(1+2*t), ink=random();
+    const lit=Math.abs(x-W*(small?.71:.68))<W*between(.05,.19);
+    dash(x,y,x+len,y,lit&&ink>.55?'#fff8da':ink>.47?'#eef7ee':'#79b5a6',between(.25,1.1)*(1+.8*t));
+    x+=len+between(1,55);
+  }
+}
+function bank(right,where,width,rise,tone,trees){
+  ctx.save();
+  if(right){ctx.translate(W,0);ctx.scale(-1,1)}
+  const y=H*where,w=W*width,h=H*rise;
+  const terrain=noise(12),lip=[];
+  for(let x=0;x<w;x++){
+    const f=x/w;
+    const top=y-(1-f)**1.45*h*(1+.2*terrain(f));
+    lip.push([x,top]);
+    if(random()<.3)pine(x,top+3,between(4,trees*H)*((1-f)**.85+.04),tone);
+  }
+  path([...lip,[w+10,y],[0,y+4]],tone);
+  for(let x=0;x<w;x+=between(2,6)){
+    const f=x/w;
+    const len=h*(1-f)**1.5*between(.1,.68);
+    dash(x,y,x,y+len,tone+'90',between(.5,2.1))
+  }
+  for(let j=0;j<100;j++){
+    const x=between(0,w), yy=y+between(1,12);
+    dash(x,yy,x+between(1,23),yy,tone,between(.4,1.2))
+  }
+  ctx.restore();
+}
+bank(false,.714,.405,.098,'#498f7c',.082);
+bank(true,.723,.35,.115,'#377d6e',.105);
+bank(false,.762,.238,.145,'#216c5f',.19);
+bank(true,.795,.184,.122,'#16594f',.16);
+bank(false,.902,.122,.17,'#084b43',.32);
+bank(true,.965,.089,.22,'#0b493e',.38);
+// Small sailboat and its broken reflection.
+ctx.save();
+ctx.translate(W*(small?.495:.493),H*.847);
+ctx.scale(H/510,H/510);
+path([[-45,-2],[-30,9],[25,9],[45,-3],[6,0]],'#073d37');
+dash(1,1,1,-90,'#063932',2);
+path([[0,-88],[-19,-84],[0,-80]],'#135344');
+path([[-2,-78],[-37,-7],[-2,-4]],'#ffb545');
+path([[5,-76],[5,-4],[35,-6]],'#fffdf3');
+ctx.save();ctx.clip();
+for(let x=-30;x<=35;x+=3.5)dash(x,-4,x+35,-76,'#679b8322',1);
+ctx.restore();
+dash(5,-76,35,-6,'#336459',1);dash(5,-4,35,-6,'#336459',1);
+for(let i=0;i<70;i++) {
+  const h=between(12,67),x=between(-31,20)*(1-h/86);
+  dash(x,h,x+between(1,18),h,h<22?'#1a574e99':x<-4?'#ffb545':'#f8fff1',between(.6,1.7))
+}
+ctx.restore();
+function bird(x,y,w,tilt){
+  ctx.save();ctx.translate(x*W,y*H);ctx.rotate(tilt);
+  ctx.scale(w/50,w/50);
+  ctx.fillStyle='#0e483f';ctx.beginPath();
+  ctx.moveTo(-24,-7);ctx.quadraticCurveTo(-11,-12,0,-1);
+  ctx.quadraticCurveTo(8,-16,25,-14);ctx.quadraticCurveTo(9,-11,2,5);
+  ctx.lineTo(-1,5);ctx.quadraticCurveTo(-7,-5,-24,-7);ctx.fill();ctx.restore()
+}
+bird(.145,.25,H*.058,.17);bird(.19,.31,H*.036,-.08);
+bird(.171,.193,H*.044,-.12);bird(.742,.439,H*.029,.04);bird(.76,.397,H*.021,-.07);
+</script>

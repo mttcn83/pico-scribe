@@ -7,7 +7,7 @@ from pathlib import Path
 import zlib
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 root = Path(__file__).resolve().parent
 portable = root / "portable"
 files = {

@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test microphone processing, alignment and live transcript stability
-        run: node --test runtime/studio/studio.test.mjs runtime/studio/stability.test.mjs
+        run: node --test runtime/studio/*.test.mjs
       - name: Validate the release manifest, timing reports and regression checks
         run: |
           python -m unittest discover -s benchmarks/tests -v

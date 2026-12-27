@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfbf7">
   <meta name="description" content="Read aloud, watch Pico Scribe transcribe your voice and compare the words on this device.">
-  <title>Pico Scribe v1.0.0 · Reading studio</title>
+  <title>Pico Scribe v1.0.1 · Reading studio</title>
   <link rel="icon" href="scribe.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="albert.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="newsreader.woff2" crossorigin>
@@ -38,6 +38,16 @@
   <header>
     <div class="shell">
       <a href="#page" class="brand"><img width="46" height="40" src="scribe.svg" alt="">Pico Scribe</a>
+      <div class="instruments" role="group" aria-label="Transcription performance">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0H4.5ZM12 14l4-6"/><circle cx="12" cy="14" r="1.2"/></svg>
+          <strong id="speed">—</strong> <span>real time</span>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg>
+          <strong id="memory">—</strong> <span id="memory-label">Wasm memory</span>
+        </div>
+      </div>
       <div class="group">
         <button id="open-file"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"/></svg>Open audio</button>
         <input hidden id="file" type="file" accept="audio/*,.flac,.wav,.m4a,.ogg,.mp3,.webm">
@@ -72,6 +82,10 @@
           <button id="copy" class="icon" aria-label="Copy transcript" title="Copy transcript" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>
         </div>
         <div id="hint">Start recording and read aloud at your own pace. Your words will appear here.</div>
+        <div class="transfer" id="transfer" hidden>
+          <progress id="download-progress" aria-label="Verified model download"></progress>
+          <span id="download-size"></span>
+        </div>
         <div id="transcript" tabindex="0" role="region" aria-labelledby="caption" hidden></div>
         <div class="sr" id="spoken-phrase" aria-live="polite"></div>
         <img src="lake.svg" id="lake" width="480" height="260" alt="">
@@ -150,6 +164,11 @@
       <p>Pico Scribe follows your voice and updates the transcript as you go. Take your time. Pausing lets it finish a phrase. Press Stop when you’re done.</p>
       <p>Compare the words or replay the recording. You can also open an audio file up to 32 MB and 10 minutes. Each mic take lasts up to 10 minutes.</p>
       <p>The recognizer gets audio only. The comparison happens separately in your browser. Choose Save audio or Copy transcript before leaving. Closing this tab clears the take.</p>
+      <h3>Reading the meters</h3>
+      <p>At 2× real time, one second of processing covers two seconds of speech. The meter counts each part of your recording once and includes the time spent revising previews. It excludes download time and pauses between requests.</p>
+      <p>Wasm memory is the space allocated by the browser’s speech engine. It excludes the rest of the browser, temporary reads and the saved model. The worker closes after 30 seconds of inactivity. A dash means there’s no current reading.</p>
+      <p id="read-buffer-row" hidden>Largest temporary model read this session <strong id="read-buffer"></strong>.</p>
+      <p>The Windows launcher shows the server’s current RAM at startup and after each request. GPU memory and the browser are separate.</p>
     </div>
     <div id="studio-guide" hidden>
       <p>Studio mic reduces low rumble and evens out loud and quiet parts of your voice. It also asks your browser for noise and echo suppression when supported.</p>

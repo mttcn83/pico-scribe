@@ -1,9 +1,9 @@
 {
-  "version": "v1.0.0",
+  "version": "v1.0.1",
   "files": {
     "Pico-Scribe.zip": {
-      "sha256": "7d5de8a08573acfc25093603e3a5e09df62db749f0e176b6dd7ea27f9e3490f4",
-      "bytes": 286995675
+      "sha256": "a4e08b16d384a8bbe76f2934867e20ec9f92d72a67228d93ddf73cf77e55d383",
+      "bytes": 286998085
     },
     "ranker.bin": {
       "sha256": "b856826d90425b659ed66f69414216a15a5dddbe1c40a40bf245065fdab97bbc",

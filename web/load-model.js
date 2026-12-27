@@ -51,6 +51,14 @@ async function fetchModel(signal) {
   const parts = [];
   let bytes = 0;
   try {
+    const progress = $('download-progress');
+    progress.max = modelPlan.size;
+    function displaySize() {
+      progress.value = bytes;
+      $('download-size').textContent = Math.round(bytes / 1e6) + ' / ' + modelPlan.megabytes + ' MB verified';
+    }
+    displaySize();
+    $('transfer').hidden = false;
     for (const part of modelPlan.parts) {
       signal.throwIfAborted();
       setStatus('Loading model · ' + Math.floor(100 * bytes / modelPlan.size) + '%');
@@ -64,6 +72,7 @@ async function fetchModel(signal) {
       if (writer) await writer.write(blob);
       else parts.push(blob);
       bytes += blob.size;
+      displaySize();
     }
     if (writer) {
       await writer.close();
@@ -79,7 +88,7 @@ async function fetchModel(signal) {
 function offerModel() {
   controls('selecting');
   setStatus(idleStatus);
-  showText('', 'Load the ' + modelPlan.megabytes + ' MB English model to begin. Your browser can save it for future visits. Recordings stay on your device.');
+  showText('', 'Load the ' + modelPlan.megabytes + ' MB model, then read aloud or open an audio file. Your browser can save the model for next time.');
 }
 
 async function prepareModel(download) {
@@ -109,6 +118,7 @@ async function prepareModel(download) {
     }
   } finally {
     if (transfer === controller) {
+      $('transfer').hidden = true;
       transfer = null;
       $('model-picker').disabled = false;
       if (signal.aborted && state === 'fetching') offerModel();

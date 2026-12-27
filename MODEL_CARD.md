@@ -1,5 +1,7 @@
 # Pico Scribe v1.0.0
 
+**Studio v1.0.1** packages this same model with [live speed and memory readings](USAGE.md#reading-the-live-meters). The weights, native ranking index and inference engines are unchanged. All benchmark results on this card were measured on v1.0.0.
+
 Pico Scribe transcribes English speech locally. It uses one compact set of weights in a CPU browser engine and a Windows CUDA engine. It works with both recorded files and microphone input through Studio.
 
 [Try Studio](https://mttcn83.github.io/pico-scribe/try/) · [CLI and Python examples](USAGE.md) · [Recognition accuracy](OPEN_ASR.md) · [Performance](BENCHMARKS.md)
@@ -30,7 +32,7 @@ The native ranker uses [LibriSpeech language resources](https://www.openslr.org/
 
 | File | Bytes | Purpose |
 |---|---:|---|
-| `Pico-Scribe.zip` | 286,995,675 | Offline Studio, compressed weights, instructions and notices |
+| `Pico-Scribe.zip` | [See manifest](release.json) | Versioned offline Studio, compressed weights, instructions and notices |
 | `Nano.bin` | 312,306,176 | Shared weights extracted from the archive |
 | `ranker.bin` | 18,635,962 | Additional native ranking data |
 

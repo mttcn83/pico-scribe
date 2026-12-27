@@ -10,6 +10,17 @@ The project has one rolling release channel. **Latest** points to the current ta
 4. Update the public aggregate reports and tables. Record the evidence with `python verify_release.py --record --previous ../previous/benchmarks`. The verifier rejects regressions in the submitted reports. CI verifies the recorded fingerprints on each push and pull request. CPU CI does not remeasure CUDA performance or download the speech corpus.
 5. Run `python verify_release.py --assets`. Install the release in a clean checkout with `python setup_model.py --from-dir ../candidate/runtime`, then test the CLI, Python API, offline ZIP and generated site. Review all tracked files, archive contents, metadata and outgoing Git history as described in [SECURITY.md](SECURITY.md).
 
+### Studio v1.0.1 evidence
+
+This patch adds speed and memory displays to Studio and keeps the v1.0.0 model. Leave the v1.0.0 reports in place with their original version. Review fresh checks separately. Use a clean, complete copy of the v1.0.0 source at `../previous` when recording the new release evidence.
+
+```sh
+python verify_release.py --record --previous ../previous/benchmarks
+python verify_release.py --assets
+```
+
+The verifier checks the original release evidence, model and ranking index hashes, inference code, benchmark inputs and unchanged report bytes. It records a fresh fingerprint of the complete release inputs, including the Studio code and new manifest. Only v1.0.1 can use this specific v1.0.0 evidence. Future releases must provide matching new measurements and pass the regression checks above.
+
 ## Release and Pages
 
 After CI passes, create a new annotated or lightweight tag on the reviewed commit. In PowerShell, with GitHub CLI authenticated in the project checkout, use the tag recorded in the manifest.

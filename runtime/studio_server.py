@@ -7,7 +7,9 @@ from threading import BoundedSemaphore
 from time import perf_counter
 from urllib.parse import urlsplit, unquote
 import argparse
+import ctypes
 import json
+import os
 import re
 import webbrowser
 
@@ -27,6 +29,40 @@ TYPES = {
 }
 
 
+class _ProcessMemoryCounters(ctypes.Structure):
+    """PROCESS_MEMORY_COUNTERS. Only the current working set is reported."""
+
+    _fields_ = [
+        ("cb", ctypes.c_uint32),
+        ("PageFaultCount", ctypes.c_uint32),
+        ("PeakWorkingSetSize", ctypes.c_size_t),
+        ("WorkingSetSize", ctypes.c_size_t),
+        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+        ("PagefileUsage", ctypes.c_size_t),
+        ("PeakPagefileUsage", ctypes.c_size_t),
+    ]
+
+
+def working_set_bytes():
+    """Sample the whole server process, never substitute a model size or peak."""
+    if os.name != "nt":
+        return None
+    try:
+        counters = _ProcessMemoryCounters()
+        counters.cb = ctypes.sizeof(counters)
+        # -1 is the Windows pseudo-handle for this process.
+        if ctypes.windll.kernel32.K32GetProcessMemoryInfo(
+            ctypes.c_void_p(-1), ctypes.byref(counters), counters.cb
+        ):
+            return counters.WorkingSetSize
+    except (AttributeError, OSError):
+        pass
+    return None
+
+
 def load():
     from nano import Transcriber
 
@@ -43,6 +79,7 @@ def infer(model, raw):
     return dict(
         text=model.transcribe_pcm(x),
         latency_ms=round((perf_counter() - start) * 1000, 1),
+        working_set_bytes=working_set_bytes(),
     )
 
 
@@ -136,6 +173,7 @@ class Studio(BaseHTTPRequestHandler):
                     model="Pico Scribe",
                     portable=portable,
                     ready=ready and not portable and not error,
+                    working_set_bytes=working_set_bytes() if ready and not portable and not error else None,
                     error=error,
                 ),
             )

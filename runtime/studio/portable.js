@@ -3,6 +3,19 @@
 import {rate} from './speech.js';
 
 let runtime, idle;
+let memoryListener, wasmBytes, readBytes;
+
+export function onWorkerMemory(listener) {
+  memoryListener = listener;
+}
+
+function workerMemory(wasm, read) {
+  if (wasmBytes === wasm && readBytes === read) return;
+  wasmBytes = wasm;
+  readBytes = read;
+  memoryListener?.(wasm, read);
+}
+
 const packagedWorker = document.getElementById('offline-worker');
 export const offline = !!packagedWorker;
 let selectedModel;
@@ -28,13 +41,14 @@ export function releaseWorker() {
   clearTimeout(idle);
   runtime?.terminate();
   runtime = null;
+  workerMemory(null, null);
 }
 
 export function portableTranscribe(frames, signal) {
   signal.throwIfAborted();
   if (frames.length > 4 || frames.some(x => x.length > 16 * rate)) throw new Error('Unsupported audio length.');
   clearTimeout(idle);
-  runtime ??= createRuntime();
+  const worker = runtime ??= createRuntime();
   const {port1, port2} = new MessageChannel();
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => fail('The local model took too long. Retry this recording.'), 90000);
@@ -42,7 +56,7 @@ export function portableTranscribe(frames, signal) {
       clearTimeout(timeout);
       port1.close();
       signal.removeEventListener('abort', abort);
-      runtime.onmessage = runtime.onerror = runtime.onmessageerror = null;
+      worker.onmessage = worker.onerror = worker.onmessageerror = null;
     }
     function fail(message) {
       close();
@@ -51,20 +65,23 @@ export function portableTranscribe(frames, signal) {
     }
     const abort = () => fail('Recording canceled.');
     signal.addEventListener('abort', abort, {once:true});
-    runtime.onmessage = ({data}) => {
+    worker.onmessage = ({data}) => {
+      if (worker !== runtime || signal.aborted) return;
       if (data.error) return fail(data.error);
+      if (data.wasmBytes > 0) workerMemory(data.wasmBytes, data.readBytes);
       if (!data.done) return;
       close();
       idle = setTimeout(releaseWorker, 30000);
       resolve(data);
     };
-    runtime.onerror = runtime.onmessageerror = event => {
+    worker.onerror = worker.onmessageerror = event => {
+      if (worker !== runtime) return;
       event.preventDefault();
       fail('The local model couldn’t start. Open this page in a browser with WebAssembly support.');
     };
     try {
       const parts = frames.map(x => [0, x.length]);
-      runtime.postMessage({parts, initial:frames, port:port2, file:selectedModel || {studio:true}},
+      worker.postMessage({parts, initial:frames, port:port2, file:selectedModel || {studio:true}},
         [port2, ...frames.map(x => x.buffer)]);
     } catch (error) {
       fail(error.message);

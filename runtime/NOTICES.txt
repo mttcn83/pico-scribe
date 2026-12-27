@@ -1,5 +1,5 @@
 Pico Scribe
-On-device English speech recognition, version 1.0.0
+On-device English speech recognition, version 1.0.1
 
 Original Pico Scribe material and modifications
 Copyright 2026 mttcn83, https://github.com/mttcn83/pico-scribe

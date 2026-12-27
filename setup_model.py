@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "runtime"
 PORTABLE = RUNTIME / "portable"
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 MANIFEST = json.loads((ROOT / "release.json").read_bytes())
 if MANIFEST["version"] != VERSION or set(MANIFEST["files"]) != {
     "Pico-Scribe.zip",

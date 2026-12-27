@@ -1,7 +1,8 @@
 import {levels, passages} from './passages.js';
 import {rate, Segmenter, LivePreview, align, stitch, tokens, finishText} from './speech.js';
 import {maxSeconds, microphone, readFile, wavBlob} from './capture.js';
-import {portableTranscribe, releaseWorker, offline, chooseModel} from './portable.js';
+import {portableTranscribe, releaseWorker, offline, chooseModel, onWorkerMemory} from './portable.js';
+import {InferenceMeter, formatSpeed, formatMemory} from './metrics.js';
 
 const $ = id => document.getElementById(id);
 const record = $('record'), transcript = $('transcript'), preview = $('preview');
@@ -36,6 +37,30 @@ $('dismiss').onclick = () => announce();
 const idleStatus = 'Audio stays on this device';
 let state = 'loading', ready = false, portable = false, current, reference, wordElements, report;
 let active = null, result = null;
+
+function showSpeed(speed) {
+  if (!$('speed')) return;
+  $('speed').textContent = formatSpeed(speed);
+  $('speed').title = 'Unique audio processed in this take divided by recognition time, including repeated previews and worker startup. Excludes idle time and the model download.';
+}
+
+function showMemory(wasm, bytes, read) {
+  if ($('memory-label')) $('memory-label').textContent = wasm ? 'Wasm memory' : 'Server RAM';
+  if ($('memory')) {
+    $('memory').textContent = formatMemory(bytes);
+    $('memory').title = wasm
+      ? 'Allocated WebAssembly linear memory only. Excludes the browser, read buffers and model cache. The worker closes after 30 seconds idle.'
+      : 'Windows server working set at startup or after the latest request. Excludes the browser and GPU memory.';
+  }
+  if ($('read-buffer-row')) $('read-buffer-row').hidden = !(wasm && read > 0);
+  if ($('read-buffer')) {
+    $('read-buffer').textContent = formatMemory(read);
+    $('read-buffer').title = 'Largest individual model read buffer observed in this worker. Temporary, separate from linear memory.';
+  }
+}
+onWorkerMemory((bytes, read) => {
+  if (portable) showMemory(true, bytes, read);
+});
 const values = [.8, .9, 1, 1.12, 1.25, 1.45, 1.65];
 let textSize = Number(getSetting('text-size') ?? 2);
 if (!values[textSize]) textSize = 2;
@@ -308,6 +333,8 @@ async function request(url, options = {}, timeout = 30000) {
 }
 async function connect() {
   ready = false;
+  showSpeed();
+  showMemory(offline);
   controls('loading');
   announce();
   setStatus('Starting Pico Scribe…');
@@ -327,6 +354,7 @@ async function connect() {
       status = await request('/api/status', {}, 6000);
     }
     portable = !status.ready && status.portable === true;
+    showMemory(portable, portable ? null : status.working_set_bytes);
     if (!status.ready && !portable) throw new Error('The local model is still loading. Reconnect in a moment.');
     if (portable && (!globalThis.WebAssembly || !globalThis.Worker)) {
       throw new Error('Use a browser with WebAssembly to run the local model on this device.');
@@ -345,6 +373,9 @@ async function connect() {
 // Under load we can skip an old preview but must transcribe each complete phrase.
 function enqueue(take, segment) {
   if (active !== take || take.error) return;
+  // Segmenter emits synchronously before discarding context. This locates
+  // the buffer exactly even when the VAD skipped silence or chose a seam.
+  segment.start = take.segmenter.total - take.segmenter.used;
   if (segment.final) take.phrases++;
   if (!take.queue.at(-1)?.final && take.queue.length) take.queue.pop();
   take.queue.push(segment);
@@ -355,20 +386,25 @@ async function drain(take) {
     while (active === take && take.queue.length) {
       const segment = take.queue.shift();
       const samples = segment.audio.length; // The portable worker transfers the buffer.
-      const frames = [segment.audio];
+      const batch = [segment];
       // The portable worker can share one layer read across up to four final
       // phrases. Keep any overlapped seam separate for text alignment.
       if (portable && segment.final) {
-        while (frames.length < 4 && take.queue[0]?.final && !take.queue[0].overlap) {
-          frames.push(take.queue.shift().audio);
+        while (batch.length < 4 && take.queue[0]?.final && !take.queue[0].overlap) {
+          batch.push(take.queue.shift());
         }
       }
+      const frames = batch.map(item => item.audio);
+      const timing = take.meter.start(batch);
       const response = portable ? await portableTranscribe(frames, take.controller.signal) : await request('/api/transcribe', {
         method: 'POST', headers: {'Content-Type':'application/octet-stream'},
         body: segment.audio, signal: take.controller.signal
       });
-      if (active !== take) return;
+      if (active !== take || take.controller.signal.aborted) return;
       if (typeof response.text !== 'string') throw new Error('The local recognizer returned an invalid transcript. Retry this take.');
+      take.meter.complete(timing);
+      showSpeed(take.meter.speed);
+      if (!portable) showMemory(false, response.working_set_bytes);
       const raw = response.text.trim();
       const phrase = segment.final ? raw : (take.preview ??= new LivePreview()).update(raw, samples);
       const text = stitch(take.committed, phrase, segment.overlap);
@@ -404,9 +440,10 @@ function begin(kind) {
   const take = {
     controller: new AbortController(), mic: kind === 'mic', queue: [], chunks: [],
     committed: '', rendered: '', error: '', count: 0, processing: null, note: '',
-    phrases: 0, completed: 0, start: performance.now()
+    phrases: 0, completed: 0, start: performance.now(), meter: new InferenceMeter()
   };
   active = take;
+  showSpeed();
   take.segmenter = new Segmenter(segment => enqueue(take, segment), take.mic, portable ? 15 * rate : undefined);
   announce();
   $('score').hidden = true;
@@ -527,8 +564,10 @@ async function finish(take) {
   if (result) releasePreview();
   result = {
     url, text:take.error ? take.committed : finishText(take.committed), error:take.error, count:take.count, mic:take.mic,
+    speed: take.error ? null : take.meter.speed,
     retry: take.error ? take.chunks : null, elapsed: performance.now() - take.start, measuredFromStop: !!take.input
   };
+  showSpeed(result.speed);
   preview.src = $('save').href = url;
   controls('done');
   showText(result.text, result.error ? 'You can replay this recording or retry the transcript.' :
@@ -564,6 +603,7 @@ function releasePreview() {
 }
 function reset() {
   releasePreview();
+  showSpeed();
   highlight();
   $('page').scrollTop = 0;
   announce();
@@ -583,6 +623,7 @@ function cancel() {
   active = null;
   if (!result) { reset(); return; }
   controls('done');
+  showSpeed(result.speed);
   updateClock(result.count);
   showText(result.text, result.error ? 'Your audio is ready to retry.' : 'No speech recognized.');
   compare(result.mic);

@@ -4,6 +4,8 @@ On-device English speech recognition with a **312 MB model**. The native CUDA en
 
 [Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
 
+**Studio v1.0.1** adds [live speed and memory readings](USAGE.md#reading-the-live-meters). The model and inference engines are unchanged. The benchmarks below were measured on v1.0.0.
+
 ## GPU comparison
 
 Each engine transcribed the same 256 LibriSpeech recordings once on the same laptop. Pico Scribe ran at **173.01×** in this comparison, 6.8 times the throughput of stock Nano and 15 times the throughput of full Cohere. All of its transcripts matched the separate two-pass run. An [additional run](BENCHMARKS.md#replication-with-the-published-cli) of the two-pass test measured **171.07×**.
@@ -59,7 +61,7 @@ The English runtime uses a quantized adaptation of [Cohere Transcribe 2.0 Nano](
 
 ## Releases
 
-[Latest release](https://github.com/mttcn83/pico-scribe/releases/latest) tracks one checkpoint at a time. For repeatable results, use the [v1.0.0 release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.0) with its matching source and [SHA-256 checksums](SHA256SUMS). Each new release gets its own tag.
+[Latest release](https://github.com/mttcn83/pico-scribe/releases/latest) tracks one checkpoint at a time. For repeatable results, use the [v1.0.1 release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) with its matching source and [SHA-256 checksums](SHA256SUMS). Each new release gets its own tag.
 
 [Changelog and rollback](CHANGELOG.md) · [Release checks](RELEASING.md) · [Privacy and security](SECURITY.md) · [Roadmap](ROADMAP.md)
 

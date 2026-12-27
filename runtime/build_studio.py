@@ -84,7 +84,7 @@ def build(portable: Path, out: Path) -> Path:
         '<button id="model-picker" class="outline">Choose model file</button>',
     )
 
-    code = "\n".join(script(name) for name in ["speech.js", "capture.js", "passages.js", "portable.js", "app.js"])
+    code = "\n".join(script(name) for name in ["speech.js", "capture.js", "passages.js", "portable.js", "metrics.js", "app.js"])
     code += "\n$('notices').onclick = () => $('license').showModal();\n"
     worklet = script("meter.js")
     html = replace_once(

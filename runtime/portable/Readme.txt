@@ -1,4 +1,4 @@
-Pico Scribe v1.0.0
+Pico Scribe v1.0.1
 Read aloud, watch the words appear and review your take.
 
 1. Extract the archive. Keep Pico Scribe.html and Nano.bin together.
@@ -13,8 +13,10 @@ Studio mic applies a low-frequency filter and gentle compression. It requests no
 
 This is local English transcription. The browser needs WebAssembly SIMD and Web Audio. Permissions and speed depend on the device. If local microphone capture is blocked, import audio up to 10 minutes and 32 MB. Very long files use more browser memory. A slower device can take time to catch up after a phrase. Physical phone speed is unverified.
 
-The model is 312.31 MB. The WebAssembly heap is 113.31 MB, plus a 10.19 MB layer buffer where supported. The browser and recording need additional memory. You can remove the ZIP after extracting it to avoid keeping two copies.
+Speed divides the duration of unique audio processed by the time spent on recognition requests. Repeated previews add processing time and count each stretch of audio only once.
 
-In desktop Brave with GPU acceleration disabled, this browser engine averaged 2.54× real time for inference across two runs of 36 clips. The separate native CUDA engine averaged about 177× real time on an RTX 5060 Laptop GPU, using 327 MB peak process RAM and 270 MB sampled dedicated GPU memory. Those measurements exclude the browser and use a different set of clips.
+Wasm memory shows the WebAssembly linear allocation of 113.31 MB. The browser, recording and separate buffers need additional memory, including a 10.19 MB layer buffer where supported. The model is 312.31 MB. You can remove the ZIP after extracting it to avoid keeping two copies.
+
+This Studio update uses the unchanged v1.0.0 model and engines. In the v1.0.0 benchmarks, desktop Brave with GPU acceleration disabled averaged 2.54× real time for inference across two runs of 36 clips. The native CUDA engine averaged 177.76× real time on an RTX 5060 Laptop GPU, using 327 MB peak process RAM and 270 MB sampled dedicated GPU memory. The native measurements exclude the browser and use a different set of clips.
 
 Pico Scribe is based on Cohere Labs Transcribe 2.0 Nano. See LICENSE, NOTICES.txt and licenses/ for terms, credits and changes.

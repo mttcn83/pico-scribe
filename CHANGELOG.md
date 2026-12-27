@@ -2,6 +2,16 @@
 
 The [latest download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
+## [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) · 2026-12-27
+
+Studio now shows [speed and memory during transcription](USAGE.md#reading-the-live-meters). Speed counts unique audio once and includes time spent on repeated previews. Browser sessions show WebAssembly linear memory. Native Windows sessions show the server process working set.
+
+The homepage separates native benchmark figures from the browser demo. Studio uses more of the screen on wide displays and shows the number of verified megabytes during the initial download.
+
+The v1.0.0 weights, ranking index, inference engines and published measurements are unchanged. The offline ZIP and its checksum changed with Studio.
+
+[Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) · [Source](https://github.com/mttcn83/pico-scribe/tree/v1.0.1) · [Checksums](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/SHA256SUMS)
+
 ## [v1.0.0](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.0) · 2026-12-27
 
 First public Pico Scribe checkpoint.

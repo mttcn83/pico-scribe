@@ -1,10 +1,15 @@
 let bin,engine,cross;
-const notify=(status,progress)=>postMessage({status,progress});
+// Report the linear allocation and largest observed individual read buffer
+// separately. The prefetch bank can be detached immediately after the copy.
+let readBytes=0;
+const memory=()=>({wasmBytes:engine?.memory.buffer.byteLength,readBytes});
+const notify=(status,progress)=>postMessage({status,progress,...memory()});
 
 const verified=new Set();
 async function load(part,dest){
  const size=part[1]+part[3];
  await readInto(bin,part,new Uint8Array(engine.memory.buffer,dest,size),verified);
+ if(storage)readBytes=Math.max(readBytes,storage.byteLength);
 }
 async function loadDecoder(){
  const [start,size,chunks]=assets.parts[1], hot=engine.decoder_bytes();
@@ -43,6 +48,7 @@ async function consume(part,pending){
  const {bank,error}=await pending;
  if(error)throw error;
  if(bank.byteLength!==part[1])throw Error("Wrong model section size.");
+ readBytes=Math.max(readBytes,bank.byteLength);
  new Uint8Array(engine.memory.buffer,engine.expand_ptr()+part[3],bank.byteLength).set(new Uint8Array(bank));
  bank.transfer?.(0);
 }
@@ -68,7 +74,7 @@ onmessage=async({data})=>{
    engine=instance.exports;engine._initialize();
   }
   if(!bin){
-   bin=file;await prepareLoader();notify("Loading the decoder",0);await loadDecoder();
+   bin=file;notify("Loading the decoder",0);await prepareLoader();await loadDecoder();
   }
   if(!parts.length)throw Error("That recording is too short.");
   let result=[];
@@ -108,7 +114,7 @@ onmessage=async({data})=>{
    }
   }
   port.close();
-  postMessage({done:true,text:result.join(" ").trim()});
+  postMessage({done:true,text:result.join(" ").trim(),...memory()});
  }catch(e){postMessage({error:e.message||String(e)})}
 };
 
