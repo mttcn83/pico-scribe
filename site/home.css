@@ -2,6 +2,7 @@
 @font-face{font-family:Newsreader;src:url(newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
 
 :root {
+  --header-height:5rem;
   --paper:#fbfcfa; --ink:#102c27; --text:#334741; --quiet:#51615d;
   --brand:#07594e; --line:#d6ded9; --accent:#ac421d;
   font:450 100%/1.5 Albert, Arial, sans-serif;
@@ -18,7 +19,7 @@ a:hover, summary:hover { color:var(--accent) }
 a svg { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s }
 header,nav,.links,header a,.primary,.section-title,.section-title a,footer,.legend,.scale { display:flex; align-items:center }
 header,.section-title,footer,.legend,.scale { justify-content:space-between }
-header { min-height:5rem; gap:1.5rem }
+header { min-height:var(--header-height); gap:1.5rem }
 nav,.links { gap:clamp(1.25rem,2.25vw,3rem) }
 header a,.section-title a,.primary { min-height:44px; text-decoration:none; font-weight:590; color:var(--ink); gap:.4rem }
 header a:hover,.section-title a:hover { color:var(--brand); text-decoration:underline }
@@ -31,8 +32,10 @@ a.brand:hover,header a.download:hover { text-decoration:none }
 .links a:first-child svg,.section-title svg { width:.85em }
 .links a:first-child:hover svg,.section-title a:hover svg { transform:translate(2px,-2px) }
 
-/* The illustrated lake sits below the copy at every aspect ratio. */
-.hero { position:relative; isolation:isolate; text-align:center; border-top:1px solid var(--line) }
+/* The stats take their natural height. Let the lake fill the rest of the
+   first screen, and allow the opening to grow on short screens or zoom. */
+.opening { display:grid; grid-template-rows:1fr auto; min-height:calc(100svh - var(--header-height)) }
+.hero { display:grid; align-items:center; position:relative; isolation:isolate; text-align:center; border-top:1px solid var(--line) }
 .hero picture { position:absolute; bottom:0; left:0; width:100%; z-index:-1; pointer-events:none }
 .hero img { display:block; width:100%; height:auto; max-height:42rem }
 .intro { display:grid; justify-items:center; padding:clamp(3.5rem,5.6vw,6.8rem) 1rem min(13.6vw,20rem) }
@@ -81,7 +84,7 @@ summary:after { content:"+"; font-size:1.5rem }
 [open] summary:after { content:"−" }
 details p { margin-bottom:1.25rem }
 #estimate { --at:49.58% }
-#compare { padding-bottom:0 }
+#compare { padding-block:clamp(2rem,2.5vw,3rem) 0 }
 .metric { display:none }
 #run { border-top:1px solid var(--line) }
 .instructions { margin-top:2rem; display:grid; grid-template-columns:24% 1fr; gap:1.5rem 3rem }
@@ -114,7 +117,8 @@ output{color:#ac3e19}
   nav,.links { gap:1.1rem }
 }
 @media(max-width:960px) {
-  header { gap:.8rem; min-height:4.5rem }
+  :root { --header-height:4.5rem }
+  header { gap:.8rem }
   .brand { font-size:1.65rem }
   .brand img { width:2.45rem }
   nav a:nth-child(2) { display:none }
@@ -132,9 +136,14 @@ output{color:#ac3e19}
   .instructions { gap:1.25rem 1.5rem }
   .links a:first-child { display:none }
 }
+@media(min-width:761px) and (orientation:portrait) {
+  .hero img { aspect-ratio:620 / 286 }
+  .intro { padding-bottom:25vw }
+  h1 { font-size:clamp(3rem,6.5vw,5.125rem); max-width:14ch }
+}
 @media(max-width:760px) {
   .wrap { width:calc(100% - 2.5rem) }
-  header { min-height:4.2rem }
+  :root { --header-height:4.2rem }
   nav a:not(:first-child) { display:none }
   nav { margin-left:auto; margin-right:.6rem }
   .brand { font-size:1.56rem; gap:.3rem }
@@ -185,6 +194,13 @@ output{color:#ac3e19}
   .brand img { width:1.875rem }
   .download { font-size:.86rem; padding-inline:.5rem }
   .section-title a { min-height:2.4rem }
+}
+@media(max-width:540px) and (max-height:42rem) {
+  .intro { padding-block:1.5rem max(6.75rem,25vw) }
+  .intro p,.primary { margin-top:.75rem }
+  .numbers .wrap { padding-block:.875rem }
+  .machine { margin-bottom:.625rem }
+  dl { row-gap:.625rem }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important } }
 @media(forced-colors:active) { .head,.head:before { background:Highlight; forced-color-adjust:none } .ruler input { opacity:1 } .primary { outline:1px solid ButtonText } }

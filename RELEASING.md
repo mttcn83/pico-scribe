@@ -41,6 +41,8 @@ gh workflow run pages.yml --ref main -f "checkpoint=$tag"
 
 The Pages workflow checks out the selected tag, checks the version, verifies the pinned archive and model and builds the Studio. Check the [deployment](https://github.com/mttcn83/pico-scribe/actions/workflows/pages.yml), anonymous download and a real local transcription. A source push alone does not replace a deployed checkpoint.
 
+For a homepage layout fix between releases, add `-f homepage=true` to the dispatch command. This takes only `site/index.html` and `site/home.css` from the selected workflow revision. The release manifest and other site assets must match the tag. Omit the option to restore the tagged homepage.
+
 ## Restoring an earlier version
 
 Select a verified previous release, make it latest with `gh release edit <tag> --latest`, then dispatch `pages.yml` with that same checkpoint. Check the site and download again. Leave existing tags in place. For a local rollback use a [separate worktree](CHANGELOG.md#rollback).

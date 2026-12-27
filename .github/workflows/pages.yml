@@ -6,6 +6,10 @@ on:
         description: Published tag to deploy
         required: true
         type: string
+      homepage:
+        description: Use the homepage layout from this workflow revision
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,6 +26,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: refs/tags/${{ inputs.checkpoint }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Check the tagged release and its benchmark evidence
         env:
@@ -31,6 +36,11 @@ jobs:
           python3 -c 'import os, setup_model as m, sys; sys.exit(m.VERSION != os.environ["TAG"])'
       - name: Fetch the pinned release and verify its checksums
         run: python3 setup_model.py --browser-only
+      - name: Apply the matching homepage without changing Studio
+        if: inputs.homepage
+        run: |
+          git diff --exit-code HEAD "$GITHUB_SHA" -- release.json site ':!site/index.html' ':!site/home.css'
+          git restore --source="$GITHUB_SHA" --worktree -- site/index.html site/home.css
       - name: Build the static site
         run: |
           python3 web/build.py

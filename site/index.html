@@ -33,32 +33,34 @@
     </div>
   </header>
   <main>
-    <section class="hero" aria-labelledby="headline">
-      <picture>
-        <source media="(max-width: 760px)" srcset="shore-small.webp">
-        <img src="shore.webp" alt="" width="3600" height="1024" fetchpriority="high">
-      </picture>
-      <div class="intro">
-        <h1 id="headline">Speech to text on your device</h1>
-        <p>Pico Scribe is a 312&nbsp;MB English speech model for live dictation and audio files.</p>
-        <a class="primary" href="try/">Try in browser<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a>
-      </div>
-    </section>
-
-    <section class="numbers" aria-labelledby="native">
-      <div class="wrap">
-        <div class="machine">
-          <h2 id="native">Native CUDA</h2>
-          <p>RTX 5060 Laptop GPU · two passes</p>
+    <div class="opening">
+      <section class="hero" aria-labelledby="headline">
+        <picture>
+          <source media="(max-width: 760px), (orientation: portrait)" srcset="shore-small.webp">
+          <img src="shore.webp" alt="" width="3600" height="1024" fetchpriority="high">
+        </picture>
+        <div class="intro">
+          <h1 id="headline">Speech to text on your device</h1>
+          <p>Pico Scribe is a 312&nbsp;MB English speech model for live dictation and audio files.</p>
+          <a class="primary" href="try/">Try in browser<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a>
         </div>
-        <dl>
-          <div><dt>Real time</dt><dd>177.76×</dd></div>
-          <div><dt>Model size</dt><dd>312 MB</dd></div>
-          <div><dt>Peak RAM</dt><dd>327 MB</dd></div>
-          <div><dt>Sampled VRAM</dt><dd>270 MB</dd></div>
-        </dl>
-      </div>
-    </section>
+      </section>
+
+      <section class="numbers" aria-labelledby="native">
+        <div class="wrap">
+          <div class="machine">
+            <h2 id="native">Native CUDA</h2>
+            <p>RTX 5060 Laptop GPU · two passes</p>
+          </div>
+          <dl>
+            <div><dt>Real time</dt><dd>177.76×</dd></div>
+            <div><dt>Model size</dt><dd>312 MB</dd></div>
+            <div><dt>Peak RAM</dt><dd>327 MB</dd></div>
+            <div><dt>Sampled VRAM</dt><dd>270 MB</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
 
     <section class="wrap" id="compare">
       <div class="section-title">
