@@ -52,6 +52,21 @@ The timing set contains 4,965 normalized words. This diagnostic uses simpler nor
 | Whisper large-v3 Turbo | 215 | 4.330% |
 
 
+## Replication with the published CLI
+
+We repeated the five-engine benchmark on the same laptop with the [public commands](benchmarks/README.md). All five word edit counts, model sizes and reference word counts matched. Here are the observed differences between runs.
+
+| Engine | First run | Repeat | Repeat RAM | Repeat VRAM | Repeat WER |
+|:--|--:|--:|--:|--:|--:|
+| Pico Scribe, two passes | 177.76× | 171.07× | 328.48 MB | 270.25 MB | 2.739% |
+| Pico Scribe, one pass | 173.01× | 176.43× | 328.00 MB | 270.25 MB | 2.739% |
+| Cohere Transcribe 2.0 Nano | 25.47× | 24.26× | 2,024.24 MB | 1,417.18 MB | 2.820% |
+| Cohere Transcribe 2.0 | 11.53× | 12.53× | 5,205.34 MB | 5,043.18 MB | 2.417% |
+| Parakeet TDT 0.6B v2 (HF conversion) | 43.90× | 51.46× | 3,119.71 MB | 1,645.77 MB | 2.598% |
+| Whisper large-v3 Turbo | 25.91× | 27.25× | 3,365.82 MB | 2,012.77 MB | 4.330% |
+
+The [strict comparator](benchmarks/compare.py) flagged differences in timing and memory, including between runs of the same checkpoint. It has no tolerance for run-to-run variation. No inference change was introduced between the measurements. The first run remains the recorded baseline. The [replication data](benchmarks/replication.json) includes every measured aggregate, including latency and RTF.
+
 ## Browser
 
 On desktop Brave with GPU acceleration disabled, two runs over 36 distinct clips each gave 2.54× real time for inference and 2.34× including surrounding work. The largest single renderer peak was 257.50 MB. A separate forced-compatibility and retry test reached 282.85 MB. These measurements exclude other browser processes. The browser ran in a phone-sized viewport under concurrent native CUDA work. We did not measure a physical phone.

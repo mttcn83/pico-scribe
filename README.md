@@ -6,7 +6,7 @@ On-device English speech recognition with a **312 MB model**. The native CUDA en
 
 ## GPU comparison
 
-Each engine transcribed the same 256 LibriSpeech recordings once on the same laptop. Pico Scribe ran at **173.01×** in this comparison, 6.8 times the throughput of stock Nano and 15 times the throughput of full Cohere. All of its transcripts matched the separate two-pass run.
+Each engine transcribed the same 256 LibriSpeech recordings once on the same laptop. Pico Scribe ran at **173.01×** in this comparison, 6.8 times the throughput of stock Nano and 15 times the throughput of full Cohere. All of its transcripts matched the separate two-pass run. An [additional run](BENCHMARKS.md#replication-with-the-published-cli) of the two-pass test measured **171.07×**.
 
 | Engine | Speed | Peak RAM | Sampled VRAM | Model files | WER |
 |:--|--:|--:|--:|--:|--:|
