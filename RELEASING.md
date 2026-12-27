@@ -1,0 +1,35 @@
+# Publishing a checkpoint
+
+The project has one rolling release channel. **Latest** points to the current tag. Never replace a numbered asset, retag an earlier commit or mix a ranking index with weights from a different release.
+
+## Before tagging
+
+1. Create a fresh checkout and keep the preceding release as a separate worktree. Update the version in the installer, packager, notices, Studio, model card and site. Record the changes and limitations in [CHANGELOG.md](CHANGELOG.md).
+2. Place the tested weights and ranker in the paths documented in the [model card](MODEL_CARD.md). Rebuild the HTML with `python runtime/portable/source/build.py` and `python runtime/build_studio.py`. Run `python runtime/bundle.py --update-release`. Generate `SHA256SUMS` from the new manifest in its existing file order.
+3. Run the [benchmark protocol](benchmarks/README.md) on the reference machine. Compare with the previous release, including both seven-split reports. Review every difference, including timing variation and reference-engine drift. Keep measurements from failed runs for diagnosis. A changed protocol needs a new matched baseline.
+4. Update the public aggregate reports and tables. Record the evidence with `python verify_release.py --record --previous ../previous/benchmarks`. The verifier rejects regressions in the submitted reports. CI verifies the recorded fingerprints on each push and pull request. CPU CI does not remeasure CUDA performance or download the speech corpus.
+5. Run `python verify_release.py --assets`. Install the release in a clean checkout with `python setup_model.py --from-dir ../candidate/runtime`, then test the CLI, Python API, offline ZIP and generated site. Review all tracked files, archive contents, metadata and outgoing Git history as described in [SECURITY.md](SECURITY.md).
+
+## Release and Pages
+
+After CI passes, create a new annotated or lightweight tag on the reviewed commit. In PowerShell, with GitHub CLI authenticated in the project checkout, use the tag recorded in the manifest.
+
+```powershell
+$tag = (Get-Content release.json -Raw | ConvertFrom-Json).version
+git tag $tag
+git push origin "refs/tags/$tag"
+gh release create $tag --draft --verify-tag --title "Pico Scribe $tag" --notes-file CHANGELOG.md runtime/Pico-Scribe.zip runtime/ranker.bin release.json SHA256SUMS
+```
+
+Check the draft asset sizes and SHA-256 digests against the reviewed manifest. Verify the notes apply to the selected version. Then publish and deploy that exact tag.
+
+```powershell
+gh release edit $tag --draft=false --latest
+gh workflow run pages.yml --ref main -f "checkpoint=$tag"
+```
+
+The Pages workflow checks out the selected tag, checks the version, verifies the pinned archive and model and builds the Studio. Check the [deployment](https://github.com/mttcn83/pico-scribe/actions/workflows/pages.yml), anonymous download and a real local transcription. A source push alone does not replace a deployed checkpoint.
+
+## Restoring an earlier version
+
+Select a verified previous release, make it latest with `gh release edit <tag> --latest`, then dispatch `pages.yml` with that same checkpoint. Check the site and download again. Leave existing tags in place. For a local rollback use a [separate worktree](CHANGELOG.md#rollback).

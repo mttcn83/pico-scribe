@@ -1,0 +1,17 @@
+{
+  "version": "v1.0.0",
+  "files": {
+    "Pico-Scribe.zip": {
+      "sha256": "7d5de8a08573acfc25093603e3a5e09df62db749f0e176b6dd7ea27f9e3490f4",
+      "bytes": 286995675
+    },
+    "ranker.bin": {
+      "sha256": "b856826d90425b659ed66f69414216a15a5dddbe1c40a40bf245065fdab97bbc",
+      "bytes": 18635962
+    },
+    "Nano.bin": {
+      "sha256": "e04e5a620a9a0221a4cc705612fee4c48c8a457712b6fafc17f7c75d85d5abd9",
+      "bytes": 312306176
+    }
+  }
+}

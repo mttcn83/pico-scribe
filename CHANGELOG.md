@@ -1,0 +1,31 @@
+# Release history
+
+The [latest download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
+
+## [v1.0.0](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.0) · 2026-12-27
+
+First public Pico Scribe checkpoint.
+
+- One 312,306,176-byte English model with mixed four-, five- and eight-bit quantization.
+- Windows CUDA engine with custom kernels, voice activity detection and transcript ranking. The native index adds 18,635,962 bytes.
+- Browser and offline Studio with local WebAssembly inference, live transcription and audio import.
+- [Matched GPU comparison](BENCHMARKS.md), [Open ASR measurements](OPEN_ASR.md) and [reproduction tools](benchmarks/README.md).
+
+[Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.0/Pico-Scribe.zip) · [Source](https://github.com/mttcn83/pico-scribe/tree/v1.0.0) · [Checksums](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.0/SHA256SUMS)
+
+## Rollback
+
+For offline use, extract a [numbered release](https://github.com/mttcn83/pico-scribe/releases) into a separate folder. Open its HTML file with the model in that same folder.
+
+For CUDA, keep the current installation intact and check out the desired tag alongside it. For example, run these commands from the current source checkout.
+
+```powershell
+git fetch origin --tags
+git worktree add --detach ../scribe-v1.0.0 v1.0.0
+Set-Location ../scribe-v1.0.0
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r runtime/requirements.txt
+.\.venv\Scripts\python setup_model.py
+```
+
+The installer fetches the exact model and ranker specified by that tag. Keep the source, binaries and model from one version together. v1.0.0 is the first available rollback point.

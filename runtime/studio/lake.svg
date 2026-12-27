@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" fill="none">
+  <defs>
+    <pattern id="engrave" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M.5 0v3" stroke="#0a594d" stroke-width=".8"/>
+    </pattern>
+    <pattern id="waves" width="70" height="14" patternUnits="userSpaceOnUse">
+      <path d="M2 2h12m4 0h2m5 6h18m-9 4h3m13-8h14" stroke="#297160" stroke-linecap="round" stroke-width="1.25"/>
+    </pattern>
+    <g id="fir">
+      <path d="M0 0v-38m0-1-4 12 3-1-6 10 5-1-8 11 7-2-9 8 13-1 11 1-7-9 4 3-7-13 4 3-4-8 3 2-4-12Z" stroke="currentColor" stroke-width=".8" fill="currentColor"/>
+    </g>
+    <g id="reed" fill="currentColor">
+      <path d="M0 0q0-32-11-62Q1-40 2 0m-1-10q6-28 23-29Q6-26 1 0M0-5q-6-27-25-31Q-4-19 0 0"/>
+      <path d="M-1-3q6-18 3-54" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="-.5" y="-71" rx="2.4" width="5" height="19"/>
+    </g>
+  </defs>
+  <circle cx="305" cy="79" r="38" fill="#f7c774"/>
+  <g fill="#fdfef8">
+    <path d="M250 68q4-11 16-11c5-12 23-12 29 2 7-2 13 2 16 9Z"/>
+    <path d="M195 49q5-10 18-7 7-8 15 1 9-4 14 6Zm157 6q3-6 11-5 6-8 16 0 6-1 8 5Z"/>
+  </g>
+  <g stroke="#15564b" stroke-width="2" stroke-linecap="round">
+    <path d="M118 51q9-1 13 5 1-7 10-10M161 73q6 0 9 4 1-5 7-6m-31-34q5 0 7 4 2-6 9-7"/>
+  </g>
+  <path d="M0 130Q54 75 102 90c25 8 57 26 79 26 57-1 64-16 93-21 22-4 35 3 57 4 36 1 84-43 149-31v103H0Z" fill="#c4ddd0"/>
+  <path d="M0 81q43-16 95 17c54 34 83 11 132 28l44 13H0ZM268 136c41-30 76-7 109-25q65-38 103-31v72Z" fill="#99c4b4"/>
+  <path d="M0 81q43-16 95 17c54 34 83 11 132 28l44 13H0ZM268 136c41-30 76-7 109-25q65-38 103-31v72Z" fill="url(#engrave)" opacity=".29"/>
+  <path d="M0 132H480V260H0Z" fill="#d8eae0"/>
+  <path d="M0 148q175-12 300-3t180-7v122H0Z" fill="#bdddcf"/>
+  <path d="M0 161Q215 136 480 155V260H0Z" fill="url(#waves)" opacity=".32"/>
+  <path d="M273 138h60m-47 6h40m-38 6h20m3 0h15m-56 6h53m-30 7h23m-30 7h8m18 0h17m-30 8h22m-42 8h26m4 0h8m-16 9h23m-17 9h22m-39 3h7m1 12h23" stroke="#fffaea" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M0 112q45 1 98 19t92 15q-3 8-190 7Zm480-10c-23 10-37 20-56 25q-43 13-72 14 1 4 128 2Z" fill="#508e7b"/>
+  <g color="#508e7b">
+    <use href="#fir" transform="translate(56,130) scale(1.1)"/><use href="#fir" transform="translate(72,136) scale(.8)"/>
+    <use href="#fir" transform="translate(84,135) scale(1.14)"/><use href="#fir" transform="translate(95,138) scale(.7)"/>
+    <use href="#fir" transform="translate(110,141) scale(.51)"/><use href="#fir" transform="translate(116,141) scale(.4)"/>
+    <use href="#fir" transform="translate(400,138) scale(.51)"/><use href="#fir" transform="translate(410,139) scale(.67)"/>
+    <use href="#fir" transform="translate(424,138) scale(1.2)"/><use href="#fir" transform="translate(436,135) scale(.81)"/>
+    <use href="#fir" transform="translate(453,130) scale(1.45)"/><use href="#fir" transform="translate(464,136) scale(.96)"/>
+    <use href="#fir" transform="translate(479,131) scale(1.74)"/>
+  </g>
+  <path d="M0 112q78 17 71 32 29 15 54 17-8 6-125 4ZM480 124q-2 19-78 30 24 4 78 3Z" fill="#236957"/>
+  <g color="#236957">
+    <use href="#fir" transform="translate(13,143) scale(2.47)"/><use href="#fir" transform="translate(37,141) scale(1.75)"/>
+    <use href="#fir" transform="translate(51,148) scale(1.05)"/><use href="#fir" transform="translate(70,151) scale(.69)"/>
+    <use href="#fir" transform="translate(453,150) scale(.94)"/><use href="#fir" transform="translate(471,150) scale(1.39)"/>
+  </g>
+  <path d="M17 168h65m-27 6h29m329-13h48M180 193h94m-75 5h30m6 0h12m-28 5h11" stroke="#377b69" stroke-linecap="round" stroke-width="2" opacity=".63"/>
+  <g transform="translate(224 188)">
+    <path d="M-41-11q31 5 81-2L30-2q-23 4-59 1Z" fill="#144f46"/>
+    <path d="M-33-7q28 4 65-1M-3-11v-82" stroke="#15564b" stroke-width="2"/>
+    <path d="M-6-86q-7 31-31 70l31 2Z" fill="#f6b857"/>
+    <path d="M1-83q28 32 33 64L1-14Z" fill="#fffdf2" stroke="#387864" stroke-width="1.25"/>
+    <path d="M-2-93l18 3-18 4Z" fill="#0a594d"/>
+    <path d="M2-82q13 36 15 65l16-2Q27-54 2-82Z" fill="url(#engrave)" opacity=".4"/>
+    <path d="M-23 8h50m-34 5h22m-30 5H3m-8 6H9m-2 5h10" stroke="#fffdf2" stroke-width="3"/>
+  </g>
+  <path d="M0 209q41 9 76 25c31 13 88 8 126 26H0ZM480 192q-56 7-90 36c-15 13-57 11-109 32h199Z" fill="#4f937b"/>
+  <path d="M0 221q41 0 76 13c31 13 88 8 126 26H0ZM480 192q-56 7-90 36c-15 13-57 11-109 32h199Z" fill="url(#engrave)"/>
+  <g color="#286f5e">
+    <use href="#reed" transform="translate(82 254) scale(.77)"/><use href="#reed" transform="translate(109 257) rotate(20) scale(.54)"/>
+    <use href="#reed" transform="translate(382 253) rotate(-17) scale(.78)"/><use href="#reed" transform="translate(441 249) rotate(12) scale(1.25)"/>
+  </g>
+  <path d="M0 231q44-12 81 13l82 16H0ZM480 216q-64 1-103 30l-62 14h165Z" fill="#165849"/>
+  <g color="#165849">
+    <use href="#reed" transform="translate(6 241) rotate(10) scale(1.19)"/><use href="#reed" transform="translate(31 241) rotate(-12) scale(.98)"/>
+    <use href="#reed" transform="translate(55 249) rotate(6) scale(1.02)"/><use href="#reed" transform="translate(76 259) rotate(17) scale(.48)"/>
+    <use href="#reed" transform="translate(401 251) rotate(-8) scale(.6)"/><use href="#reed" transform="translate(424 251) rotate(-9) scale(1.2)"/>
+    <use href="#reed" transform="translate(450 248) rotate(3) scale(.74)"/><use href="#reed" transform="translate(466 243) rotate(1) scale(1.32)"/>
+  </g>
+</svg>

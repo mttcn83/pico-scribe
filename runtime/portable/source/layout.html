@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'">
+<title>Pico Scribe v1.0.0 · Local transcription</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f8fc;color:#152039}main,header{width:min(720px,90vw);margin:auto}header,section,.row,.tools,button,.actions,.brand{display:flex;align-items:center;gap:12px}header,.row,.tools{justify-content:space-between}header{padding:32px 0 24px;border-bottom:1px solid #d9dfeb}.brand{gap:9px;font-size:21px;letter-spacing:-.6px;font-weight:700}.brand svg{color:#1859dd}small,.sub,#status{color:#53647f;font-size:14px}.privacy{display:flex;align-items:center;gap:6px}h1{font-size:clamp(27px,5vw,36px);line-height:1.2;letter-spacing:-1.1px;margin:36px 0 8px}p{margin:0 0 22px}.panel{border:1px solid #d8dfed;background:white;border-radius:10px;overflow:hidden}.row{padding:17px 20px;min-height:84px}.row+.row{border-top:1px solid #e0e6f0}.row>div{min-width:0}.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row b{font-size:15px;font-weight:600}.row small{margin-top:3px}.row button{flex:none}button{border:1px solid #d7dfed;background:#fff;border-radius:6px;padding:0 15px;min-height:44px;font:600 14px system-ui;justify-content:center;color:#184fc7;cursor:pointer}button:hover{background:#edf3ff}button:focus-visible,textarea:focus-visible{outline:3px solid #7ba5ff;outline-offset:2px}button:disabled{opacity:.48;cursor:default}#go{background:#1654d9;border-color:#1654d9;color:white;font-size:16px;width:100%;height:52px;margin-top:16px}#go:hover{background:#0c43bd}#status{margin:10px 0 0;text-align:center;min-height:21px}#status.error{color:#b22325}progress{width:100%;height:6px;accent-color:#1654d9}h2{font-size:20px;letter-spacing:-.4px}.tools{margin-top:24px;margin-bottom:10px}.tools button{background:none;border:0;padding:0 5px}.actions{gap:14px}textarea{font:17px/1.65 system-ui,sans-serif;display:block;width:100%;min-height:220px;resize:vertical;border:1px solid #d8dfed;padding:19px;border-radius:10px;color:inherit;background:white;margin-bottom:48px}textarea::placeholder{color:#6a7890}canvas{width:100%;height:64px;display:block;background:#f5f8ff}[hidden]{display:none!important}hr{border:none}svg{vertical-align:middle}footer{padding:20px 0} @media(max-width:520px){header{padding:20px 0 16px}h1{margin-top:26px}.row{padding:14px}.row button{padding:0 12px}.tools{margin-top:14px}.sub{font-size:15px}.row small{font-size:13px}textarea{min-height:170px}.actions{gap:9px}}
+</style></head>
+<body>
+<header><div class="brand">SCRIBE_MARK Pico Scribe</div>
+<small class="privacy"><svg width="15" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 18"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4.5 8V5a3.5 3.5 0 0 1 7 0v3"/></svg>On this device</small></header>
+<main><h1>Transcribe a recording</h1><p class="sub">English speech to text. Your audio stays in this browser.</p>
+<div class="panel">
+<div class="row"><div><b id="modelLabel">Pico Scribe model</b><small id="modelHint">Select the included Nano.bin</small></div><button id="pickModel">Choose model</button></div>
+<div class="row"><div><b id="audioLabel">Recording</b><small id="audioHint">WAV, MP3 or browser audio</small></div><button id="pickAudio">Choose audio</button></div>
+<canvas id="waveform" width="1400" height="128" aria-label="Recording waveform" hidden></canvas>
+</div>
+<input hidden type="file" id="modelFile"><input hidden type="file" id="audioFile" accept="audio/*,.wav,.flac,.m4a,.mp3,.ogg,.webm">
+<button id="go" disabled>Transcribe</button><progress id="progress" hidden max="1"></progress>
+<div id="status" role="status">Choose the model and a recording to start.</div>
+<div class="tools"><h2>Transcript</h2><div class="actions"><button disabled id="copy">Copy</button><button disabled id="save">Save .txt</button></div></div>
+<textarea id="text" aria-label="Editable transcript" placeholder="Your transcript will appear here."></textarea>
+</main>
+<script id="worker" type="text/plain">WORKER_SOURCE</script>
+<script>
+const $=id=>document.getElementById(id);
+let bin,clip,worker,audioPort,busy=false,decoding=false,edited=false;
+function status(message,fail=false){$('status').className=fail?'error':'';$('status').textContent=message}
+function refresh(){
+ $('go').disabled=!busy&&(!bin||!clip||decoding);
+ $('pickAudio').disabled=$('pickModel').disabled=busy||decoding;
+ $('go').textContent=busy?'Cancel':'Transcribe';
+ $('progress').hidden=!busy;
+ $('text').readOnly=busy;
+ $('save').disabled=$('copy').disabled=!$('text').value.trim();
+}
+SCRIBE_DETECTOR
+function voiced(audio,start,end){
+ const detector=new VoiceDetector();
+ for(let k=start;k+hop<=end;k+=hop){
+  if(detector.inspect(audio,k).speech)return true;
+ }
+ return false;
+}
+function ranges(audio){
+  const parts=[];
+  for(let i=0;i<audio.length;){
+   let end=Math.min(i+256000,audio.length);
+   if(end<audio.length){
+    let best=Infinity,limit=end;
+    for(let j=end-32000;j<=limit-800;j+=320){
+     let e=0;for(let k=j;k<j+800;k++)e+=audio[k]*audio[k];
+     if(e<best){best=e;end=j+400;}
+    }
+   }
+   if(end-i>=480&&voiced(audio,i,end))parts.push([i,end]);
+   i=end;
+  }
+  return parts;
+}
+function release(){audioPort?.close();worker?.terminate();worker=null}
+function finish(msg,fail=false){audioPort?.close();busy=false;refresh();status(msg,fail)}
+function ready(){refresh();status(bin&&clip?'Ready to transcribe.':bin?'Choose a recording.':'Choose the included Nano.bin.')}
+$('pickModel').onclick=()=>$('modelFile').click();
+$('pickAudio').onclick=()=>$('audioFile').click();
+$('modelFile').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size!==BIN_BYTES){status('Choose the original Nano.bin that came with Pico Scribe.',true);return}
+ release();bin=file;$('modelLabel').textContent=file.name;$('modelHint').textContent='Local model · BIN_MB MB';$('pickModel').textContent='Change';ready()
+}
+$('audioFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size>150*1024**2){status('Choose a recording under 150 MB.',true);return}
+ decoding=true;refresh();status('Reading audio…');
+ try{
+  const ctx=new OfflineAudioContext(1,1,16000);
+  const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+  if(buf.length<480)throw Error();
+  clip=buf.numberOfChannels===1?buf.getChannelData(0):new Float32Array(buf.length);
+  if(buf.numberOfChannels>1)for(let i=0;i<buf.numberOfChannels;i++){
+   const s=buf.getChannelData(i);for(let j=0;j<s.length;j++)clip[j]+=s[j]/buf.numberOfChannels
+  }
+  $('audioLabel').textContent=file.name;$('audioHint').textContent=Math.floor(buf.duration/60)+'m '+Math.floor(buf.duration%60)+'s · English';
+  $('pickAudio').textContent='Change';const canvas=$('waveform');canvas.hidden=false;const c=canvas.getContext('2d');
+  c.clearRect(0,0,1400,128);c.fillStyle='#2561da';
+  const step=Math.ceil(clip.length/175);
+  for(let x=0;x<175;x++){let peak=0;for(let i=x*step;i<Math.min(clip.length,(x+1)*step);i++)peak=Math.max(peak,Math.abs(clip[i]));let h=Math.min(108,Math.max(3,130*peak));c.fillRect(8*x+2,64-h/2,4,h)}
+  ready()
+ }catch{status('Could not read that recording. Try a WAV or MP3 file.',true)}
+ finally{decoding=false;refresh()}
+}
+$('go').onclick=()=>{
+ if(busy){release();finish('Canceled. Your previous text is still here.');return}
+ if(edited&&$('text').value.trim()&&!confirm('Replace your edited transcript when the new one is ready?'))return;
+ busy=true;refresh();$('progress').value=0;status('Opening Pico Scribe…');
+ try{
+  if(!worker){
+   const url=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}));
+   worker=new Worker(url);URL.revokeObjectURL(url);
+   worker.onmessage=({data})=>{
+    if(data.error){release();finish(data.error,true)}
+    else if(data.done){$('text').value=data.text;edited=false;finish(data.text?'Transcript ready. You can edit it below.':'No speech detected.')}
+    else{status(data.status+' · '+Math.floor(data.progress*100)+'%');$('progress').value=data.progress}
+   }
+   worker.onerror=()=>{release();finish('This browser could not run Pico Scribe. Try an updated browser with WebAssembly.',true)}
+  }
+  // Transfer just the current group. Retain one source for cancel and retry.
+  const parts=ranges(clip);
+  if(!parts.length){$('text').value='';edited=false;finish('No speech detected.');return}
+  const {port1,port2}=new MessageChannel();
+  audioPort=port1;
+  const group=first=>parts.slice(first,first+4).map(([a,b])=>clip.slice(a,b));
+  port1.onmessage=({data:first})=>{
+   const frames=group(first);
+   port1.postMessage(frames,frames.map(x=>x.buffer));
+  };
+  const initial=group(0);
+  worker.postMessage({parts,initial,port:port2,file:bin},[port2,...initial.map(x=>x.buffer)])
+ }catch{release();finish('Could not start Pico Scribe. Open the HTML file in your browser.',true)}
+};
+$('text').oninput=()=>{edited=true;refresh()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value);status('Copied.')}catch{$('text').select();status('Text selected. Use your device’s Copy command.')}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('text').value],{type:'text/plain;charset=utf-8'}));a.download='Pico Scribe transcript.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+</script></body></html>

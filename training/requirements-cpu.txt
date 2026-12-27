@@ -1,0 +1,6 @@
+# Small CPU environment for check-data, verify, export and the offline tests.
+numpy==2.5.5
+safetensors==0.8.0
+scipy==1.18.1
+soundfile==0.14.0
+soxr==1.2.0

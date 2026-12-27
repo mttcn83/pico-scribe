@@ -1,0 +1,86 @@
+name: CPU regression tests
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CUDA_VISIBLE_DEVICES: '-1'
+      HF_HUB_OFFLINE: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Test microphone processing, alignment and live transcript stability
+        run: node --test runtime/studio/studio.test.mjs runtime/studio/stability.test.mjs
+      - name: Validate the release manifest, timing reports and regression checks
+        run: |
+          python -m unittest discover -s benchmarks/tests -v
+          python verify_release.py
+      - name: Check native and browser layout consistency
+        run: |
+          cmp runtime/native.json runtime/portable/source/native.json
+          python runtime/portable/source/generate_weights.py
+          git diff --exit-code -- runtime/portable/source/weights.h
+          python setup_model.py --help
+      - name: Expand synthetic four-bit and five-bit layers in both WebAssembly builds
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const layout = require('./runtime/native.json');
+          const {count, scale} = layout.encoder;
+          for (const build of ['core', 'fast']) {
+            const bytes = fs.readFileSync('runtime/portable/source/' + build + '.wasm');
+            const wasm = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+            wasm._initialize();
+            for (const bits of [4, 5]) {
+              const layer = layout.precision.indexOf(bits);
+              assert.ok(layer >= 0);
+              const size = layout.blocks[layer + 2][0];
+              const start = wasm.bank() + 2 * count + scale - size;
+              const memory = wasm.memory.buffer;
+              new Uint8Array(memory, start, size).fill(0);
+              // FP16 scales of 1 and zero codes decode to BF16 -8 or -16.
+              new Uint16Array(memory, start + scale, count / 32).fill(0x3c00);
+              wasm.expand_block(layer);
+              const weights = new Uint16Array(memory, wasm.bank(), count);
+              const expected = bits === 4 ? 0xc100 : 0xc180;
+              assert.ok(weights.every(x => x === expected), build + ' ' + bits + '-bit');
+            }
+          }
+          JS
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install -r runtime/requirements.txt -r training/requirements-cpu.txt
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.14.1+cpu'
+          python -m pip check
+      - name: Test training, scoring, ranking and CLI entry points
+        run: |
+          python -m unittest discover -s training/tests -v
+          python -m unittest discover -s evaluation/tests -v
+          python runtime/nano.py --help
+          python -m training --help
+          python -m training.score --help
+          python -m evaluation --help

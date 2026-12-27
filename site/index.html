@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f9f2">
+  <meta name="description" content="English speech to text on your device. Pico Scribe ran at 177× real time using 327&nbsp;MB RAM and 270&nbsp;MB VRAM on an RTX 5060 Laptop GPU. Try the 312&nbsp;MB model in your browser.">
+  <meta property="og:title" content="Pico Scribe · 177× real time">
+  <meta property="og:description" content="A 312&nbsp;MB English speech model. Measured on an RTX 5060 Laptop GPU using 327&nbsp;MB RAM and 270&nbsp;MB VRAM.">
+  <meta property="og:image" content="https://mttcn83.github.io/pico-scribe/share.png">
+  <meta property="og:image:alt" content="Pico Scribe and its measured transcription speed and memory use">
+  <meta property="og:url" content="https://mttcn83.github.io/pico-scribe/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://mttcn83.github.io/pico-scribe/">
+  <link rel="icon" type="image/svg+xml" href="scribe.svg">
+  <link rel="preload" as="font" type="font/woff2" href="newsreader.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="albert.woff2" crossorigin>
+  <link rel="stylesheet" href="home.css">
+  <script src="time.js" defer></script>
+  <title>Pico Scribe · On-device speech to text</title>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="scribe.svg" width="44" height="39" alt="">Pico Scribe</a>
+    <nav aria-label="Main">
+      <a href="#compare">Benchmarks</a>
+      <a class="install" href="https://github.com/mttcn83/pico-scribe/blob/main/MODEL_CARD.md">Model card</a>
+      <a class="install" href="https://github.com/mttcn83/pico-scribe/blob/main/USAGE.md">Documentation</a>
+      <a href="https://github.com/mttcn83/pico-scribe">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-label="English speech recognition">
+      <div class="intro">
+        <h1>177× real time</h1>
+        <p>Pico Scribe transcribes English speech locally. Its CUDA engine processed 59 min 53 s of audio in 20.2 s on an RTX 5060 Laptop GPU across two passes.</p>
+      </div>
+      <dl class="spec">
+        <div><dt>Model size</dt><dd>312&nbsp;MB</dd></div>
+        <div><dt>Peak RAM</dt><dd>327&nbsp;MB</dd></div>
+        <div><dt>Sampled VRAM</dt><dd>270&nbsp;MB</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="primary" href="try/">Try in browser<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></a>
+        <a class="download" href="https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg>Offline ZIP · 287&nbsp;MB</a>
+        <a class="install" href="https://github.com/mttcn83/pico-scribe/blob/main/USAGE.md">CUDA quickstart</a>
+      </div>
+      <p class="aside">The browser version ran at 2.54× real time on CPU in desktop Brave.</p>
+    </section>
+
+    <section id="compare">
+      <h2>GPU benchmarks</h2>
+      <p>One pass per engine, on the same laptop. Each engine transcribed the same 256 LibriSpeech recordings in order, one file at a time.</p>
+      <label class="metric" hidden>Compare by
+        <select id="metric" aria-controls="results">
+          <option value="2">Speed</option>
+          <option value="3">Peak RAM</option>
+          <option value="4">Sampled VRAM</option>
+          <option value="5">Model files</option>
+          <option value="6">Word error rate</option>
+        </select>
+      </label>
+      <div id="results" class="scroll" tabindex="0" role="region" aria-label="Model measurements">
+        <table>
+          <caption>File transcription on an NVIDIA RTX 5060 Laptop GPU</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Speed</th><th scope="col">Peak RAM</th><th scope="col">Sampled VRAM</th><th scope="col">Model files</th><th scope="col"><abbr title="Word error rate">WER</abbr></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pico Scribe</th><td><span class="bar" style="--w:100.00%" aria-hidden="true"></span>173.01×</td><td>327&nbsp;MB</td><td>270&nbsp;MB</td><td>331&nbsp;MB</td><td>2.74%</td></tr>
+            <tr><th scope="row">Cohere Transcribe 2.0 Nano</th><td><span class="bar" style="--w:14.72%" aria-hidden="true"></span>25.47×</td><td>2,025&nbsp;MB</td><td>1,417&nbsp;MB</td><td>912&nbsp;MB</td><td>2.82%</td></tr>
+            <tr><th scope="row">Cohere Transcribe 2.0</th><td><span class="bar" style="--w:6.66%" aria-hidden="true"></span>11.53×</td><td>5,208&nbsp;MB</td><td>5,043&nbsp;MB</td><td>4,295&nbsp;MB</td><td>2.42%</td></tr>
+            <tr><th scope="row">Parakeet TDT 0.6B v2</th><td><span class="bar" style="--w:25.37%" aria-hidden="true"></span>43.90×</td><td>3,118&nbsp;MB</td><td>1,646&nbsp;MB</td><td>2,472&nbsp;MB</td><td>2.60%</td></tr>
+            <tr><th scope="row">Whisper large-v3 Turbo</th><td><span class="bar" style="--w:14.98%" aria-hidden="true"></span>25.91×</td><td>3,365&nbsp;MB</td><td>2,013&nbsp;MB</td><td>1,618&nbsp;MB</td><td>4.33%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Pico Scribe uses custom CUDA kernels and a 19&nbsp;MB ranking index in addition to the 312&nbsp;MB model. The other engines use Transformers in BF16. RAM includes startup. VRAM shows the highest sample and may miss brief peaks.</p>
+      <details>
+        <summary>Accuracy and test conditions</summary>
+        <p>Word error rate (WER) above covers 4,965 words in short audiobook clips. Lower is better. File timing includes reading and decoding but excludes model loading and warmup. The separate two-pass run at 177.76× produced the same transcripts as the single run above.</p>
+        <p>Across seven public English Open ASR splits, Pico Scribe averaged <strong>5.22% word error rate</strong>. Stock Nano scored 5.27% and full Cohere scored 4.54%. The small difference from Nano is within sampling uncertainty. Full Cohere made fewer errors on every split.</p>
+        <p><a href="https://github.com/mttcn83/pico-scribe/blob/main/BENCHMARKS.md">Latency and real-time factor</a> · <a href="https://github.com/mttcn83/pico-scribe/blob/main/OPEN_ASR.md">Results by dataset</a> · <a href="https://github.com/mttcn83/pico-scribe/tree/main/benchmarks">Reproduce the test</a></p>
+      </details>
+    </section>
+    <section id="estimate" aria-label="Estimate transcription time" hidden>
+      <div class="legend">
+        <label for="minutes">Recording length <strong id="length">60 min</strong></label>
+        <div>Estimated CUDA time <output for="minutes" id="elapsed">20.3 s</output></div>
+      </div>
+      <div class="ruler">
+        <svg id="wave" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 100"></svg>
+        <div class="head" aria-hidden="true"></div>
+        <input id="minutes" type="range" min="1" max="120" value="60" step="1" aria-describedby="basis">
+      </div>
+      <div class="scale" aria-hidden="true"><span>1 min</span><span>30 min</span><span>1 hr</span><span>90 min</span><span>2 hr</span></div>
+      <p class="note" id="basis">Drag the playhead to estimate processing time at 177.76×. This assumes a loaded model and similar short clips.</p>
+    </section>
+
+    <section id="run">
+      <h2>Run Pico Scribe</h2>
+      <div class="instructions">
+        <h3>In your browser</h3>
+        <p><a href="try/">Open the studio</a> and choose <b>Load model</b> to download 312&nbsp;MB. Import a recording or use your mic. Your audio and transcript stay on this device.</p>
+        <h3>Without internet</h3>
+        <p><a href="https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip">Download the ZIP</a>, extract it and open <b>Pico Scribe.html</b>. Select the included <b>Nano.bin</b> when prompted.</p>
+        <h3>With an NVIDIA GPU</h3>
+        <p><a href="https://github.com/mttcn83/pico-scribe#run-the-cuda-engine">Follow the Windows setup</a> to use the measured engine. The bundled kernel targets compute capability 12.0. See the <a href="https://github.com/mttcn83/pico-scribe/blob/main/USAGE.md">CLI and Python examples</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span><a href="https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.0">Pico Scribe v1.0.0</a></span>
+    <span>Based on <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2.0 Nano</a> · Apache 2.0</span>
+    <span>Original work · <a href="https://github.com/mttcn83/pico-scribe/blob/main/LICENSE">CC BY-NC 4.0</a> · <a href="NOTICES.txt">Notices</a></span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.cubin binary
+*.npy binary
+*.wasm binary
+*.woff2 binary
+*.png binary
+runtime/native.json -text
+runtime/portable/source/native.json -text

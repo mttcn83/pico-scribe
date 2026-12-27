@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" fill="#09584f" role="img" aria-label="Pico Scribe">
+  <path d="M3 6q22 2 31 17L31 5q9 7 9 18 10-10 17-2l7 1-8 4Q45 46 24 42L6 51l10-14 16-5Q11 30 3 6Z"/>
+  <path d="M11 10q9 13 22 17Q20 26 11 10ZM6 27l16 6-6 1Q10 34 6 27Z" fill="#54b59b"/>
+  <path d="M37 40q11-2 17-12-8 1-17 12Z" fill="#f3ba53"/>
+  <circle cx="50" cy="22" r="2" fill="#fff"/>
+</svg>

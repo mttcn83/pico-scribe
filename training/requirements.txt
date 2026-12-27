@@ -1,0 +1,8 @@
+# Install an appropriate PyTorch wheel first. Local +cu* builds are acceptable.
+-r requirements-cpu.txt
+torch==2.14.1
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+tokenizers==0.23.3
+librosa==1.0.1
