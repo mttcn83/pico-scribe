@@ -32,6 +32,13 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.12'
+      - name: Build the native CPU and Android ARM64 SDK
+        run: |
+          python sdk/generate.py dist/sdk --android-ndk "$ANDROID_NDK_HOME"
+          javac -d dist/classes dist/sdk/java/dev/picoscribe/PicoScribe.java
+          clang -std=c11 -O3 -fno-strict-aliasing -ffp-contract=off -fno-math-errno \
+            -Wall -Wextra -Werror -fPIC -shared dist/sdk/pico_scribe.c -lm -o dist/libpico_scribe.so
+          python sdk/test.py dist/libpico_scribe.so
       - name: Test microphone processing, alignment and live transcript stability
         run: node --test runtime/studio/*.test.mjs
       - name: Validate the release manifest, timing reports and regression checks
