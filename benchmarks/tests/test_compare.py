@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmarks.compare import compare
+from benchmarks.compare import compare, validated
 from benchmarks.metrics import FRAMES, RATE, WORDS, aggregate, latency, normalized
 from benchmarks.protocol import HERE, MANIFEST, NATIVE, ROOT, manifest, read
 
@@ -28,6 +28,17 @@ class BenchmarkTests(unittest.TestCase):
         )
         self.assertEqual(len(self.base["models"]), 5)
         self.assertEqual(self.base["same_session_recheck"]["calls"], 256)
+
+    def test_replication_preserves_edits_and_model_sizes(self):
+        """The two published sessions differ in timing but used the same models."""
+        first = validated(self.base)
+        repeat = validated(read(HERE / "replication.json"))
+        self.assertEqual(first.keys(), repeat.keys())
+        for name, original in first.items():
+            for field in ("timing_panel_words", "timing_panel_word_errors",
+                          "weights_bytes", "ranker_bytes"):
+                with self.subTest(engine=name, field=field):
+                    self.assertEqual(original[field], repeat[name][field])
 
     def test_public_order_and_denominator(self):
         rows = manifest()
