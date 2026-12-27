@@ -1,6 +1,8 @@
 # Release history
 
-The [latest download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
+[Latest preview v1.1.0-preview.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1) is available separately. [Compare it with stable](https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/OPEN_ASR.md).
+
+The [stable download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current stable checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
 ## [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) · 2026-12-27
 

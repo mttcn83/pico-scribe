@@ -1,5 +1,16 @@
 # Pico Scribe
 
+## Downloads
+
+| Channel | Version | Use |
+|:--|:--|:--|
+| [Stable](https://github.com/mttcn83/pico-scribe/tree/stable) | [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) | Default for the browser demo and installer. [Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) |
+| [Latest](https://github.com/mttcn83/pico-scribe/tree/latest) | [v1.1.0-preview.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1) | Public encoder fine-tune and CPU runtime preview. [Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) |
+
+Latest averaged 5.203% WER versus 5.221% for Stable. It made more word errors on AMI (+33), GigaSpeech (+46), VoxPopuli (+1). See the [seven-split comparison](https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/OPEN_ASR.md) before switching. [Channel manifest and checksums](channels.json)
+
+## Stable v1.0.1
+
 On-device English speech recognition with a **312 MB model**. The native CUDA engine transcribed 59 minutes and 53 seconds of audio in 20.2 seconds across two passes on an RTX 5060 Laptop GPU. It ran at **177.76× real time** with **327 MB peak RAM** and **270 MB sampled peak VRAM**.
 
 [Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
@@ -65,7 +76,7 @@ The English runtime uses a quantized adaptation of [Cohere Transcribe 2.0 Nano](
 
 ## Releases
 
-[Latest release](https://github.com/mttcn83/pico-scribe/releases/latest) tracks one checkpoint at a time. For repeatable results, use the [v1.0.1 release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) with its matching source and [SHA-256 checksums](SHA256SUMS). Each new release gets its own tag.
+[Stable download](https://github.com/mttcn83/pico-scribe/releases/latest) follows the most recent stable tag. The [latest branch](https://github.com/mttcn83/pico-scribe/tree/latest) tracks public previews. For repeatable results, use the [v1.0.1 release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) with its matching source and [SHA-256 checksums](SHA256SUMS). Each new release gets its own tag.
 
 [Changelog and rollback](CHANGELOG.md) · [Release checks](RELEASING.md) · [Privacy and security](SECURITY.md) · [Roadmap](ROADMAP.md)
 
