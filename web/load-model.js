@@ -36,18 +36,89 @@ async function cachedModel(signal) {
   }
 }
 
-async function fetchModel(signal) {
+// A dropped connection must not discard previously verified parts. Keep retries
+// bounded, abortable, and distinguish a permanent HTTP error from a transient one.
+const PART_ATTEMPTS = 3;
+const PART_TIMEOUT_MS = 120000;
+
+class DownloadError extends Error {
+  constructor(message, retryable = true) {
+    super(message);
+    this.retryable = retryable;
+  }
+}
+
+class StorageError extends Error {}
+
+function retryDelay(ms, signal) {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    }, ms);
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener('abort', cancel, {once:true});
+  });
+}
+
+async function downloadPart(part, index, signal, preferCache) {
+  const label = 'Part ' + (index + 1) + '/' + modelPlan.parts.length;
+  for (let attempt = 0; attempt < PART_ATTEMPTS; attempt++) {
+    signal.throwIfAborted();
+    const request = new AbortController();
+    const cancel = () => request.abort(signal.reason);
+    signal.addEventListener('abort', cancel, {once:true});
+    const timer = setTimeout(() => request.abort(new DownloadError('Download timed out.')), PART_TIMEOUT_MS);
+    let failure;
+    try {
+      const response = await fetch(part.path, {
+        credentials:'omit', mode:'same-origin', redirect:'error', signal:request.signal,
+        cache:attempt ? 'reload' : preferCache ? 'force-cache' : 'default'
+      });
+      if (!response.ok) {
+        const status = response.status;
+        throw new DownloadError('HTTP ' + status + '.', status === 408 || status === 429 || status >= 500);
+      }
+      const blob = await response.blob();
+      await digestPart(blob, part);
+      signal.throwIfAborted();
+      return blob;
+    } catch (error) {
+      signal.throwIfAborted();
+      failure = request.signal.aborted ? request.signal.reason : error;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', cancel);
+    }
+    if (failure?.retryable === false || attempt === PART_ATTEMPTS - 1) {
+      // All messages are shown locally. Preserve useful browser error names and
+      // messages, not stack traces or arbitrary response bodies.
+      const reason = failure?.message || failure?.name || 'Network error.';
+      throw new DownloadError(label + ': ' + reason, false);
+    }
+    setStatus(label + ' · retrying (' + (attempt + 2) + '/' + PART_ATTEMPTS + ')');
+    await retryDelay(350 * (attempt + 1), signal);
+  }
+}
+
+async function fetchModel(signal, useStorage = true) {
   let file, writer;
   // Stream to private browser storage when supported. When a private tab or
   // storage quota blocks it, concatenate verified blobs for this tab only.
-  try {
-    const {usage, quota} = await navigator.storage.estimate();
-    if (quota - usage > modelPlan.size * 1.1) {
-      const dir = await modelDirectory(true);
-      file = await dir.getFileHandle(modelPlan.file, {create:true});
-      writer = await file.createWritable();
-    }
-  } catch { /* Blob fallback below */ }
+  if (useStorage) {
+    try {
+      const {usage, quota} = await navigator.storage.estimate();
+      if (quota - usage > modelPlan.size * 1.1) {
+        const dir = await modelDirectory(true);
+        file = await dir.getFileHandle(modelPlan.file, {create:true});
+        writer = await file.createWritable();
+      }
+    } catch { /* Blob fallback below */ }
+  }
   const parts = [];
   let bytes = 0;
   try {
@@ -59,27 +130,41 @@ async function fetchModel(signal) {
     }
     displaySize();
     $('transfer').hidden = false;
-    for (const part of modelPlan.parts) {
+    for (const [index, part] of modelPlan.parts.entries()) {
       signal.throwIfAborted();
       setStatus('Loading model · ' + Math.floor(100 * bytes / modelPlan.size) + '%');
-      const response = await fetch(part.path, {
-        credentials:'omit', mode:'same-origin', redirect:'error', signal
-      });
-      if (!response.ok) throw Error('The model download stopped.');
-      const blob = await response.blob();
-      await digestPart(blob, part);
+      const blob = await downloadPart(part, index, signal, !useStorage);
       signal.throwIfAborted();
-      if (writer) await writer.write(blob);
-      else parts.push(blob);
+      if (writer) {
+        try { await writer.write(blob); }
+        catch (error) { throw new StorageError('Browser storage write failed.', {cause:error}); }
+      } else parts.push(blob);
       bytes += blob.size;
       displaySize();
     }
+    signal.throwIfAborted();
     if (writer) {
-      await writer.close();
-      writer = null;
-      return await file.getFile();
+      try {
+        await writer.close();
+        writer = null;
+        const result = await file.getFile();
+        if (result.size !== modelPlan.size) throw Error('Incomplete saved model.');
+        return result;
+      } catch (error) {
+        throw new StorageError('Browser storage could not finish saving.', {cause:error});
+      }
     }
     return new File(parts, 'Nano.bin');
+  } catch (error) {
+    signal.throwIfAborted();
+    if (!(error instanceof StorageError) || !useStorage) throw error;
+    // Abort the unfinished file BEFORE trying the no-storage path. The normal
+    // path still streams one 12 MiB blob at a time; fallback may reuse the
+    // browser's HTTP cache, with every part re-verified regardless.
+    if (writer) await writer.abort().catch(() => {});
+    writer = null;
+    setStatus('Browser storage unavailable · loading for this tab only');
+    return await fetchModel(signal, false);
   } finally {
     if (writer) await writer.abort().catch(() => {});
   }
@@ -114,7 +199,8 @@ async function prepareModel(download) {
     if (transfer !== controller) return;
     offerModel();
     if (!signal.aborted) {
-      announce('The model couldn’t load. Check your connection and free space, or choose a downloaded Nano.bin in Reading help.', () => prepareModel(true));
+      const detail = error instanceof DownloadError ? error.message : (error?.message || error?.name || 'Unknown error.');
+      announce('The model couldn’t load. ' + detail + ' Retry, or choose a downloaded Nano.bin in Reading help.', () => prepareModel(true));
     }
   } finally {
     if (transfer === controller) {
