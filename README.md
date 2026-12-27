@@ -4,7 +4,7 @@ On-device English speech recognition with a **312 MB model**. The native CUDA en
 
 [Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
 
-**[App SDK](sdk/)** · Embed Pico Scribe in C, C++, Kotlin or Java. The native CPU library works without a GPU. Android ARM64 builds can offload encoder projections to supported accelerators and GPUs.
+**[App SDK (experimental)](sdk/)** · Embed Pico Scribe in C, C++, Kotlin or Java. The native CPU library works without a GPU. Android ARM64 builds can offload encoder projections to supported accelerators and GPUs.
 
 **Studio v1.0.1** adds [live speed and memory readings](USAGE.md#reading-the-live-meters). The benchmarks below were measured on v1.0.0.
 

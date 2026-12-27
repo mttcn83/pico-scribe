@@ -1,4 +1,6 @@
-# Embed Pico Scribe
+# Pico Scribe native app SDK (experimental)
+
+The SDK is experimental on all platforms. Its API may change. Test on your target hardware before shipping.
 
 Transcribe short English utterances in a native app. The SDK builds the portable recognizer as C11 with a C ABI. It uses the same `Nano.bin` as the browser, runs offline, and has no Python, browser or CUDA dependency at runtime. The [CUDA benchmarks](../BENCHMARKS.md) apply to a separate engine.
 
