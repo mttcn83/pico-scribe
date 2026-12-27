@@ -32,12 +32,16 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.12'
-      - name: Build the native CPU and Android ARM64 SDK
+      - name: Check the native CPU library and four Android ABIs
         run: |
           python sdk/generate.py dist/sdk --android-ndk "$ANDROID_NDK_HOME"
+          python sdk/android/check.py dist/sdk --android-ndk "$ANDROID_NDK_HOME"
           javac -d dist/classes dist/sdk/java/dev/picoscribe/PicoScribe.java
           clang -std=c11 -O3 -fno-strict-aliasing -ffp-contract=off -fno-math-errno \
-            -Wall -Wextra -Werror -fPIC -shared dist/sdk/pico_scribe.c -lm -o dist/libpico_scribe.so
+            -Wall -Wextra -Werror -fPIC -shared dist/sdk/pico_scribe.c -pthread -lm -o dist/libpico_scribe.so
+          clang -std=c11 -O3 -fno-strict-aliasing -ffp-contract=off -fno-math-errno \
+            -Wall -Wextra -Werror -I dist/sdk sdk/test_tiles.c -pthread -lm -o dist/test_tiles
+          dist/test_tiles
           python sdk/test.py dist/libpico_scribe.so
       - name: Test microphone processing, alignment and live transcript stability
         run: node --test runtime/studio/*.test.mjs
@@ -45,7 +49,11 @@ jobs:
         run: |
           python -m unittest discover -s benchmarks/tests -v
           python -m unittest quickcheck.test_kit -v
-          python verify_release.py
+          python verify_preview.py
+          if python verify_release.py; then
+            echo "The stable verifier accepted a preview"
+            exit 1
+          fi
       - name: Check native and browser layout consistency
         run: |
           cmp runtime/native.json runtime/portable/source/native.json

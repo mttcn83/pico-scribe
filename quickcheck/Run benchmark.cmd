@@ -3,7 +3,7 @@ setlocal DisableDelayedExpansion
 cd /d "%~dp0files" || goto :missing
 if not exist "uv.exe" goto :missing
 if not exist "quickcheck\run.py" goto :missing
-echo Pico Scribe benchmark for Windows x64
+echo Pico Scribe v1.1.0-preview.1 benchmark for Windows x64
 echo.
 echo  1   CPU check       Three short clips. Works without an NVIDIA GPU.
 echo  2   CUDA benchmark  Pico Scribe twice on the published 256 recordings.

@@ -1,75 +1,49 @@
-# Pico Scribe
+# Pico Scribe v1.1.0-preview.1
 
-On-device English speech recognition with a **312 MB model**. The native CUDA engine transcribed 59 minutes and 53 seconds of audio in 20.2 seconds across two passes on an RTX 5060 Laptop GPU. It ran at **177.76× real time** with **327 MB peak RAM** and **270 MB sampled peak VRAM**.
+English speech recognition on your device. This is the **Latest** preview. The [Stable release v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) remains the default for [hosted Studio](https://mttcn83.github.io/pico-scribe/try/) and regular downloads.
 
-[Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
+[Offline Studio](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) · [CPU SDK](sdk/) · [Windows benchmark kit](quickcheck/) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
 
-**[App SDK (experimental)](sdk/)** · [Download prebuilt libraries](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) for Windows x64 and Android ARM64. Use `Nano.bin` from the offline ZIP. The SDK runs on CPU and supports partial offload on compatible Android devices.
+## What changed
 
-**[Run a benchmark on Windows](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip)** · Extract the ZIP, double-click **Run benchmark.cmd** and choose a test. The kit sets up its own Python environment and saves a plain-language summary. [Which test should I use?](quickcheck/)
+The encoder fine-tune fits in the same **312 MB** model. The native ranking index shrank by 2.07 MB. On two laptop efficiency cores, the offline browser worker processed the same 24 recordings at **2.09× real time**, up from 1.60×. Peak renderer memory increased from 253.62 to 254.82 MB.
 
-**Studio v1.0.1** adds [live speed and memory readings](USAGE.md#reading-the-live-meters). The benchmarks below were measured on v1.0.0.
+| Native CUDA, 256 files × 4 passes | Stable v1.0.1 | Latest v1.1.0-preview.1 |
+|:--|--:|--:|
+| Throughput | 177.46× | 176.77× |
+| Peak process RAM | 325.88 MB | 308.65 MB |
+| Sampled GPU memory | 270.25 MB | 270.23 MB |
+| Weights and ranking index | 330.94 MB | 328.87 MB |
 
-## GPU comparison
-
-Each engine transcribed the same 256 LibriSpeech recordings once on the same laptop. Pico Scribe ran at **173.01×** in this comparison, 6.8 times the throughput of stock Nano and 15 times the throughput of full Cohere. All of its transcripts matched the separate two-pass run. An [additional run](BENCHMARKS.md#replication-with-the-published-cli) of the two-pass test measured **171.07×**.
-
-| Engine | Speed | Peak RAM | Sampled VRAM | Model files | WER |
-|:--|--:|--:|--:|--:|--:|
-| **Pico Scribe** | **173.01×** | **327 MB** | **270 MB** | **331 MB** | **2.739%** |
-| Cohere Transcribe 2.0 Nano | 25.47× | 2,025 MB | 1,417 MB | 912 MB | 2.820% |
-| Cohere Transcribe 2.0 | 11.53× | 5,208 MB | 5,043 MB | 4,295 MB | 2.417% |
-| Parakeet TDT 0.6B v2 | 43.90× | 3,118 MB | 1,646 MB | 2,472 MB | 2.598% |
-| Whisper large-v3 Turbo | 25.91× | 3,365 MB | 2,013 MB | 1,618 MB | 4.330% |
-
-Pico Scribe uses custom CUDA kernels. The other models ran in Transformers with BF16 inference. Model files include the native 18.6 MB ranking index for Pico Scribe. RAM is the peak process working set. GPU samples can miss short spikes. WER is word error rate on these 256 files. All sizes use decimal MB.
-
-[Latency and scoring](BENCHMARKS.md) · [Repeat the comparison](quickcheck/) · [Command-line instructions](benchmarks/README.md) · [Raw figures](benchmarks/performance.json)
+Windows 11, RTX 5060 Laptop GPU. These are warm file timings. The browser runs a separate CPU decoder. [Latency, hardware and the five-engine comparison](BENCHMARKS.md)
 
 ## Accuracy
 
-Across seven public English Open ASR splits, Pico Scribe averaged **5.22% word error rate**, stock Nano **5.27%** and full Cohere **4.54%**. Lower is better. The difference from Nano is within sampling uncertainty. Full Cohere scored better on every split. [See results by dataset](OPEN_ASR.md).
+Mean word error rate was **5.203%** for Latest and **5.221%** for Stable. Across 1,548,677 reference words, Latest made 135 fewer word errors. The paired 95% interval for the change from Stable includes zero. Full Cohere 2.0 averaged **4.538%**. The preview made more errors on AMI (+33), GigaSpeech (+46), VoxPopuli (+1). [See all seven splits](OPEN_ASR.md).
 
-## Browser and offline use
+## Try the preview
 
-The browser runs a CPU engine on the same weights. It averaged **2.54× real time** in desktop Brave on a separate set of recordings. The browser uses a lighter decoder and can return different text.
-
-Open the [studio](https://mttcn83.github.io/pico-scribe/try/) and choose **Load model**. Your browser downloads 312 MB, checks each part and can keep the model locally. Audio and transcripts stay on your device.
-
-Choose **Open audio** or **Start recording**. For reading practice, pick one of 42 passages or paste your own. The recognizer receives only the audio. Imports are limited to 10 minutes and 32 MB. WebAssembly SIMD and Web Audio are required. We haven't benchmarked a physical phone.
-
-To work offline, extract [Pico-Scribe.zip](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip), open **Pico Scribe.html** and select the included **Nano.bin**. If local pages cannot access your microphone, import a recording or use the HTTPS studio.
+Extract [Pico-Scribe.zip](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip), open **Pico Scribe.html** and select the included **Nano.bin**. Use **Open audio** to transcribe a recording or allow microphone access to dictate. Audio stays on the device. The ZIP includes the model. [SHA-256 checksums](SHA256SUMS)
 
 ## Run the CUDA engine
 
-The precompiled native kernel targets Windows x64, an NVIDIA driver and compute capability 12.0. We tested Python 3.12 and an RTX 5060 Laptop GPU. Start in PowerShell with Git and Python installed.
+Use Windows x64, Python 3.12 and an NVIDIA GPU with compute capability 12.0. Keep each version in a separate directory.
 
 ```powershell
-git clone https://github.com/mttcn83/pico-scribe.git
-Set-Location pico-scribe
+git clone --branch v1.1.0-preview.1 --depth 1 https://github.com/mttcn83/pico-scribe.git pico-scribe-preview
+Set-Location pico-scribe-preview
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r runtime/requirements.txt
 .\.venv\Scripts\python setup_model.py
-.\.venv\Scripts\python runtime/studio_server.py
+.\.venv\Scripts\python runtime/nano.py recording.wav
 ```
 
-The installer verifies the files against [release.json](release.json). After setup, double-click **Pico Scribe.cmd** to reopen the studio. The local server binds to loopback. If the GPU engine cannot start, the browser handles transcription.
+For an app without CUDA, see the [SDK platform table](sdk/#platforms). Windows x64 passed CPU speech tests. Physical phone testing is pending.
 
-For a file, run `.\.venv\Scripts\python runtime/nano.py recording.wav`. The script saves the transcript next to the recording.
-
-## Model and research
-
-The English runtime uses a quantized adaptation of [Cohere Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). The encoder uses four- and five-bit projections calibrated on training speech. Large decoder matrices use eight bits. The pack omits unused adapter tensors. The native engine ranks several transcript candidates and the browser uses a lighter decoder. Their results can differ.
-
-[Evaluate your recordings](evaluation/README.md) · [Train and score separate LoRA checkpoints](training/README.md). The compact deployed engines do not load those research checkpoints.
-
-## Releases
-
-[Latest release](https://github.com/mttcn83/pico-scribe/releases/latest) tracks one checkpoint at a time. For repeatable results, use the [v1.0.1 release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) with its matching source and [SHA-256 checksums](SHA256SUMS). Each new release gets its own tag.
-
-[Changelog and rollback](CHANGELOG.md) · [Release checks](RELEASING.md) · [Privacy and security](SECURITY.md) · [Roadmap](ROADMAP.md)
+[Training history](training/PROVENANCE.md) · [Changelog and rollback](CHANGELOG.md) · [Release checks](RELEASING.md) · [Privacy and security](SECURITY.md) · [Roadmap](ROADMAP.md)
 
 ## License
+
 
 Original Pico Scribe contributions by [mttcn83](https://github.com/mttcn83) are licensed under [CC BY-NC 4.0](LICENSE). For noncommercial sharing, credit the project, link the license and mark changes.
 

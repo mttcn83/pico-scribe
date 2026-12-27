@@ -1,5 +1,5 @@
 Pico Scribe
-On-device English speech recognition, version 1.0.1
+On-device English speech recognition, version 1.1.0-preview.1
 
 Original Pico Scribe material and modifications
 Copyright 2026 mttcn83, https://github.com/mttcn83/pico-scribe
@@ -20,6 +20,11 @@ https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
 Pico Scribe is an independent adaptation. No endorsement by Cohere is implied.
 Modified by mttcn83 for Pico Scribe. Nano.bin repacks the original model
 with activation-calibrated quantization and omits empty adapter tensors.
+Version 1.1.0-preview.1 updates selected BF16 encoder weights using
+human annotations and
+training predictions from Cohere Labs Transcribe 2.0, revision
+e7a14c47621a0b2f905fe22e42f601ac0e218201.
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0
 The browser vocabulary is derived from the original tokenizer. The project
 adds its own kernels, voice detection and native transcript ranking.
 The original model and tokenizer remain under Apache License 2.0.
@@ -38,8 +43,8 @@ https://www.openslr.org/11/ (public domain)
 Benchmark speech is separate from the distributed inference weights.
 
 Additional research sources
-The following resources supported development and evaluation. The
-distributed model contains no fine-tuning adapters.
+The fine-tune uses training speech from LibriSpeech, VoxPopuli, FLEURS
+and AMI. Updates are folded into Nano.bin. No adapters are required.
 
 VoxPopuli, Wang et al., from European Parliament recordings. CC0 1.0.
 https://huggingface.co/datasets/facebook/voxpopuli

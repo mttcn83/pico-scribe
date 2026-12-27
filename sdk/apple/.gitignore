@@ -1,0 +1,4 @@
+.build/
+.swiftpm/
+Sources/CPicoScribe/pico_scribe.c
+Sources/CPicoScribe/pico_scribe.h

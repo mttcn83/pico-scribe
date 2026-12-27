@@ -1,4 +1,4 @@
-Pico Scribe v1.0.1
+Pico Scribe v1.1.0-preview.1
 Read aloud, watch the words appear and review your take.
 
 1. Extract the archive. Keep Pico Scribe.html and Nano.bin together.
@@ -17,6 +17,13 @@ Speed divides the duration of unique audio processed by the time spent on recogn
 
 Wasm memory shows the WebAssembly linear allocation of 113.31 MB. The browser, recording and separate buffers need additional memory, including a 10.19 MB layer buffer where supported. The model is 312.31 MB. You can remove the ZIP after extracting it to avoid keeping two copies.
 
-This Studio update uses the unchanged v1.0.0 model and engines. In the v1.0.0 benchmarks, desktop Brave with GPU acceleration disabled averaged 2.54× real time for inference across two runs of 36 clips. The native CUDA engine averaged 177.76× real time on an RTX 5060 Laptop GPU, using 327 MB peak process RAM and 270 MB sampled dedicated GPU memory. The native measurements exclude the browser and use a different set of clips.
+This version includes fine-tuned weights. Keep the HTML and Nano.bin from the same ZIP together. Older model files have different checksums.
+
+This is the Latest preview. Use Stable v1.0.1 for production and for rollback.
+https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1
+
+Review names and spoken corrections. The preview has known regressions.
+See the full per-dataset results and comparison with Stable at
+https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/OPEN_ASR.md
 
 Pico Scribe is based on Cohere Labs Transcribe 2.0 Nano. See LICENSE, NOTICES.txt and licenses/ for terms, credits and changes.

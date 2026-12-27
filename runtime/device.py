@@ -65,7 +65,8 @@ class Device:
         check(cu.cuModuleLoadData(ref(self.module), cubin.read_bytes()))
         for i in range(10):
             ev = P()
-            check(cu.cuEventCreate(ref(ev), 2))
+            # Reader events use blocking host waits instead of spinning.
+            check(cu.cuEventCreate(ref(ev), 3 if i >= 4 else 2))
             self.events.append(ev)
 
     def close(self):

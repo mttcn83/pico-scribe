@@ -1,0 +1,52 @@
+{
+  "default": "stable",
+  "channels": {
+    "stable": {
+      "version": "v1.0.1",
+      "prerelease": false,
+      "source": "https://github.com/mttcn83/pico-scribe/tree/v1.0.1",
+      "release": "https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1",
+      "manifest_sha256": "f66eac3612cbc14db43ce12fdb13730ab94ff312c39125ef7a55811fe813e4a0",
+      "files": {
+        "Pico-Scribe.zip": {
+          "sha256": "a4e08b16d384a8bbe76f2934867e20ec9f92d72a67228d93ddf73cf77e55d383",
+          "bytes": 286998085
+        },
+        "ranker.bin": {
+          "sha256": "b856826d90425b659ed66f69414216a15a5dddbe1c40a40bf245065fdab97bbc",
+          "bytes": 18635962
+        },
+        "Nano.bin": {
+          "sha256": "e04e5a620a9a0221a4cc705612fee4c48c8a457712b6fafc17f7c75d85d5abd9",
+          "bytes": 312306176
+        }
+      }
+    },
+    "latest": {
+      "version": "v1.1.0-preview.1",
+      "prerelease": true,
+      "source": "https://github.com/mttcn83/pico-scribe/tree/v1.1.0-preview.1",
+      "release": "https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1",
+      "manifest_sha256": "7a23d930ab97c4ae2aa9d5be31ea98ac961b3bb4d1f71a6db5c9cba27aa5719c",
+      "files": {
+        "Pico-Scribe.zip": {
+          "sha256": "0def2232a16dcec0f77fcf1f761e5093c4362c10cbc72d2ae0279da92dedf9e3",
+          "bytes": 287003353
+        },
+        "ranker.bin": {
+          "sha256": "c2d62a33f4e04c798ae5b735c56e6a718c7ef121085fc0da4bd42089c47beb64",
+          "bytes": 16564510
+        },
+        "Nano.bin": {
+          "sha256": "73941882c863079f08654ec5cdd3a92f7ec281b08e2574b0b23de0189dfa725b",
+          "bytes": 312306176
+        }
+      },
+      "regressed_splits_vs_stable": [
+        "voxpopuli_cleaned_aa",
+        "ami_cleaned",
+        "gigaspeech_cleaned"
+      ]
+    }
+  }
+}

@@ -289,6 +289,7 @@ export class LivePreview {
   words = [];
   proposals = [];
   respaced = -1;
+  replaced = new Map();
   held = 0;
   confirmed = 0;
   samples = 0;
@@ -319,8 +320,19 @@ export class LivePreview {
       const spacing = anchor && anchor.i !== anchor.j &&
         letters(this.words, anchor.i) === letters(words, anchor.j);
       const repeat = anchor && anchor.i <= this.confirmed && dropsRepeat(this.words, same, anchor);
-      const cautious = repeat || (spacing && this.respaced === same);
+      // A settled substitution that flips back and forth can redraw a whole
+      // line. Require one more vote on a reversal, but keep appending the tail.
+      const aligned = anchor && anchor.i === anchor.j;
+      const reversal = aligned && this.replaced.get(same) === words[same].value;
+      const cautious = repeat || reversal || (spacing && this.respaced === same);
       if (votes >= (cautious ? 2 : 1)) {
+        if (aligned) {
+          for (let i = same; i < anchor.i; ++i) {
+            if (this.words[i].value !== words[i].value) this.replaced.set(i, this.words[i].value);
+          }
+        } else {
+          this.replaced.clear();
+        }
         this.respaced = spacing ? same : -1;
         same = agreed;
       } else if (anchor || ++this.held <= 2) {

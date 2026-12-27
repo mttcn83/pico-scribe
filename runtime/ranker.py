@@ -219,3 +219,98 @@ class Ranker:
         if winner and _keep_spoken(words[0], words[winner], pooled):
             return options[0][0]
         return options[winner][0]
+
+
+_COMPACT_HEADER = struct.Struct("<8s10I6d")
+_MAGIC = b"NRANK04\0"
+_BUCKETS = 1 << 14
+_BLOCK = 16
+
+
+class _Rows:
+    def __init__(self, read, count, exceptions):
+        self.base = read("i", (count + _BLOCK - 1) // _BLOCK)
+        self.local = read("H", count)
+        self.wide = read("I", exceptions)
+
+    def __getitem__(self, index):
+        base = self.base[index // _BLOCK]
+        if base >= 0:
+            return base + self.local[index]
+        return self.wide[~base + index % _BLOCK]
+
+
+class CompactRanker(Ranker):
+    """Share scoring and beam selection with the original. Only storage differs."""
+
+    def __init__(self, path):
+        with Path(path).open("rb") as stream:
+            data = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ)
+        self.data = data
+        self.views = []
+        self.lookup = lru_cache(maxsize=3072)(self._lookup)
+        self.conditional = lru_cache(maxsize=3072)(self._conditional)
+        try:
+            self._open(data)
+        except Exception:
+            self.close()
+            raise
+
+    def _open(self, data):
+        if len(data) < _COMPACT_HEADER.size:
+            raise ValueError("Truncated header")
+        magic, n, u, b, t, r, k, p, w, v, block, *self.c = _COMPACT_HEADER.unpack_from(data)
+        if magic != _MAGIC or block != _BLOCK or sys.byteorder != "little":
+            raise ValueError("Incompatible compact index")
+        pos = _COMPACT_HEADER.size
+
+        def read(fmt, count):
+            nonlocal pos
+            end = pos + struct.calcsize(fmt) * count
+            if end > len(data):
+                raise ValueError("Truncated section")
+            view = memoryview(data)[pos:end].cast(fmt)
+            self.views.append(view)
+            pos = end
+            return view
+
+        self.starts = read("I", _BUCKETS + 1)
+        self.positions = read("I", _BUCKETS + 1)
+        self.index = read("I", n)
+        self.labels = read("H", n)
+        self.palette = read("f", p)
+        self.rows = _Rows(read, u + 1, w)
+        self.prefix = _Rows(read, r, v)
+        self.rank = read("I", 2 * ((b + 31) // 32))
+        self.uni = read("H", u)
+        self.bid = read("H", b)
+        self.tid = read("H", t)
+        self.bc = read("B", b)
+        self.tc = read("B", t)
+        self.key_start = pos
+        if pos + k != len(data) or self.starts[-1] != n or self.positions[-1] != k:
+            raise ValueError("Unexpected index length")
+
+    def _lookup(self, word):
+        text = word.encode("ascii")
+        fingerprint = (zlib.crc32(text) & 0x1FFFFFF) >> 5
+        bucket = fingerprint >> 6
+        key = fingerprint & 63
+        end = self.starts[bucket + 1]
+        j = bisect_left(self.index, key << 26, self.starts[bucket], end)
+        while j < end:
+            entry = self.index[j]
+            if entry >> 26 != key:
+                break
+            pos = self.key_start + self.positions[bucket] + ((entry >> 18) & 255)
+            if self.data[pos : pos + len(text) + 1] == text + b"\0":
+                return entry & 0x3FFFF, self.palette[self.labels[j]]
+            j += 1
+        return 1, self.c[5]
+
+def open_ranker(path=None):
+    """Use the one installed index. Both layouts use identical scoring."""
+    path = Path(path) if path is not None else Path(__file__).with_name("ranker.bin")
+    with path.open("rb") as stream:
+        compact = stream.read(8) == _MAGIC
+    return CompactRanker(path) if compact else Ranker(path)

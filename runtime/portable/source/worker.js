@@ -88,11 +88,7 @@ onmessage=async({data})=>{
    let next=prefetch(assets.parts[2]);
    // Front-end weights share the expansion bank and serve the whole group.
    await load(assets.parts[0],engine.front_ptr());
-   for(let slot=0;slot<count;slot++){
-    const samples=frames[slot];
-    new Float32Array(engine.memory.buffer,engine.wave(),samples.length).set(samples);
-    if(!engine.prepare(slot,samples.length))throw Error("Unsupported audio length.");
-   }
+   for(let slot=0;slot<count;slot++)prepareFrame(frames,slot);
    for(let i=0;i<24;i++){
     notify("Listening"+(parts.length>1?" · "+(j+count)+" of "+parts.length:""),(j+count*i/26)/parts.length);
     await consume(assets.parts[i+2],next);
@@ -117,4 +113,14 @@ onmessage=async({data})=>{
   postMessage({done:true,text:result.join(" ").trim(),...memory()});
  }catch(e){postMessage({error:e.message||String(e)})}
 };
+
+function prepareFrame(frames,slot){
+ const samples=frames[slot],length=samples.length;
+ new Float32Array(engine.memory.buffer,engine.wave(),length).set(samples);
+ // Both callers explicitly transfer each frame's own buffer to this worker.
+ // Release it before paging encoder layers, even when the group has four takes.
+ frames[slot]=null;
+ samples.buffer.transfer?.(0);
+ if(!engine.prepare(slot,length))throw Error("Unsupported audio length.");
+}
 

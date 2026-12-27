@@ -15,7 +15,7 @@ import setup_model
 
 DATA = ROOT / "recordings"
 MODEL = ROOT / "runtime/portable/Nano.bin"
-SDK_SHA = "421299e818a53a84410f6855f427ec4e588e5663a605b8c5180a0383f2e6fc86"
+SDK_SHA = "714251ca56753d7639672cd5b5dd7274f9850ee43b656533a92bc1c461f7430f"
 CLIPS = ("1320-122617-0027", "260-123288-0006", "8280-266249-0017")
 
 
@@ -60,12 +60,14 @@ def cpu_check(target):
     import soundfile as sf
 
     library = ROOT / "pico_scribe.dll"
-    require(digest(library) == SDK_SHA, "Wrong experimental SDK library. Extract a fresh kit.")
-    transcribe = c.CDLL(str(library)).pico_scribe_transcribe
+    require(digest(library) == SDK_SHA, "Wrong SDK library. Extract a fresh kit.")
+    sdk = c.CDLL(str(library))
+    require(sdk.pico_scribe_abi_version() == 1, "This kit requires Pico Scribe ABI 1.")
+    transcribe = sdk.pico_scribe_transcribe
     transcribe.argtypes = [c.c_char_p, c.c_void_p, c.c_size_t, c.c_char_p, c.c_size_t]
     output = c.create_string_buffer(8192)
     times, frames, actual, expected, examples = [], 0, [], [], []
-    print("Running the experimental CPU SDK on three short recordings.")
+    print("Running the CPU SDK on three short recordings.")
     for uid in CLIPS:
         with sf.SoundFile(DATA / f"{uid}.flac") as clip:
             samples = clip.frames
@@ -83,7 +85,7 @@ def cpu_check(target):
         examples.append(f"{uid}.flac\n  Heard:     {text}\n  Reference: {expected[-1]}")
     scored = jiwer.process_words(expected, actual)
     report = {
-        "protocol": "sdk-cpu-check-v1", "clips": CLIPS, "sdk_sha256": SDK_SHA,
+        "protocol": "sdk-cpu-check-v1", "version": setup_model.VERSION, "clips": CLIPS, "sdk_sha256": SDK_SHA,
         "model_sha256": setup_model.MANIFEST["files"]["Nano.bin"]["sha256"],
         "audio_seconds": frames / 16000, **latency(times, frames / 16000),
         "words": sum(len(line.split()) for line in expected),
@@ -93,7 +95,7 @@ def cpu_check(target):
     target.mkdir()
     write(target / "cpu-check.json", report)
     return (
-        "Experimental CPU SDK check | 3 clips | No GPU\n"
+        "CPU SDK check | 3 clips | No GPU\n"
         f"{report['audio_seconds']:.2f} seconds of audio in {report['timed_seconds']:.2f} seconds"
         f" ({report['rtfx']:.2f}x real time)\n"
         f"{report['errors']} word edits against {report['words']} reference words\n"
@@ -171,6 +173,7 @@ def main(kind):
         else:
             native_run(target)
         summary = explain(read(target / "performance.json"))
+    summary = f"Pico Scribe {setup_model.VERSION}\n{summary}"
     (target / "Summary.txt").write_text(summary + "\n", encoding="utf8")
     print(f"\n{summary}\n\nSaved in Results\\{target.name}\\Summary.txt")
 

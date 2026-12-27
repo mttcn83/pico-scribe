@@ -6,7 +6,7 @@ For transcription errors, performance regressions and setup problems without a s
 
 ## Supported versions
 
-Pico Scribe has one rolling release channel. The [latest published version](https://github.com/mttcn83/pico-scribe/releases/latest) is the target for security fixes. Older tags remain available for rollback. Backports are not guaranteed.
+**Stable** is the default for downloads, the hosted Studio and security fixes. **Latest** is a public preview. Report vulnerabilities in either channel privately and include the exact tag and file hash. Older releases remain available for rollback. Backports are not guaranteed.
 
 Reports are welcome for the hosted and offline Studio, the local server, the CLI, the installer, model files and the experimental [native app SDK](sdk/README.md). For a source build, include the commit ID. If you found the issue on an older version, report it even if you cannot safely retest it.
 

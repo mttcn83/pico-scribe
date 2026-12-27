@@ -1,4 +1,4 @@
-Pico Scribe | Windows benchmark kit
+Pico Scribe v1.1.0-preview.1 | Windows benchmark kit
 ===================================
 
 1. Extract the entire ZIP to a short, writable folder such as C:\Pico.
@@ -12,13 +12,12 @@ administrator access is needed. Keep the extracted folder in place after setup.
 For a fresh install, extract a new copy. Do not run directly inside the ZIP.
 
 1   CPU check
-    Transcribes three short clips with the experimental SDK. Summary.txt shows
+    Transcribes three short clips with the native SDK. Summary.txt shows
     what it heard next to the reference. This is a quick compatibility check.
 
 2   Pico Scribe CUDA benchmark
-    Runs the original timing code twice on 256 recordings. This reproduces
-    the test behind the 177.76x measurement. That figure was measured on an
-    RTX 5060 Laptop GPU. Other PCs and even repeated runs can differ.
+    Runs the timing code twice on 256 recordings. Power settings,
+    temperature and other workloads can affect repeated measurements.
 
 3   Compare five models
     Runs the two Pico Scribe passes, the four comparison models and a final
@@ -50,7 +49,7 @@ and choose Open audio. Browser speed uses a different engine.
 
 Sources and notices
 -------------------
-https://github.com/mttcn83/pico-scribe/tree/main/quickcheck
+https://github.com/mttcn83/pico-scribe/tree/v1.1.0-preview.1/quickcheck
 Pico Scribe contributions by mttcn83 are CC BY-NC 4.0. See files/LICENSE,
 files/runtime/NOTICES.txt and files/licenses/Apache-2.0.txt.
 

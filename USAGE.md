@@ -1,28 +1,28 @@
-# Using Pico Scribe v1.0.1
+# Using Pico Scribe v1.1.0-preview.1
 
-Pico Scribe uses one English model. For a microphone or a saved recording, [open Studio](https://mttcn83.github.io/pico-scribe/try/). For batch transcription and Python integration, start with [native setup](#native-setup).
+For preview speech recognition, extract the [offline Studio](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) or run the local server. The hosted Studio stays on [stable v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1). For batch transcription and Python integration, start with [native setup](#native-setup).
 
 | Environment | Requirements | How to start |
 |---|---|---|
-| Web browser | CPU, WebAssembly SIMD, Web Audio, workers and enough memory for the model and audio | [Open Studio](https://mttcn83.github.io/pico-scribe/try/) |
-| Offline browser | Same browser features, local HTML and file access | [Download the v1.0.1 ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) |
+| Hosted browser (stable) | CPU, WebAssembly SIMD, Web Audio, workers and enough memory for the model and audio | [Open Studio](https://mttcn83.github.io/pico-scribe/try/) |
+| Offline browser | Same browser features, local HTML and file access | [Download the v1.1.0-preview.1 ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) |
 | Benchmark kit | Windows x64. The CPU check works without a GPU. CUDA tests require compute capability 12.0 | [Extract and run](quickcheck/) |
-| App SDK (experimental) | Prebuilt for Windows x64 and Android ARM64 (API 29+) | [Download and integrate](sdk/) |
+| App SDK | Desktop and Android CPU libraries, Apple package source. Check platform validation before deploying | [Download and integrate](sdk/) |
 | Native CLI and Python | Windows x64, Python 3.12, NVIDIA driver and compute capability **12.0** | [Install the native runtime](#native-setup) |
 
 ## Browser and microphone
 
-1. In the hosted Studio, choose **Load model**. The first load transfers about 312 MB. Where browser storage permits, Studio can keep the verified model for later visits.
+1. Extract the preview ZIP. Open **Pico Scribe.html**, choose **Load model** and select **Nano.bin** from that folder.
 2. Choose **Open audio** to transcribe a file, or **Start recording** and allow microphone access. For reading practice, select a passage or paste your own.
 3. Stop recording and wait for the final transcript. The live preview may change while you speak. Save any audio or text you want to keep before closing the tab.
 
-For offline use, extract the entire ZIP and open **Pico Scribe.html** in your browser. Choose the included **Nano.bin** when prompted. Keep both files available while transcribing. After extraction you can remove the ZIP to save space. No Python installation or GPU is required for either browser workflow.
+Keep the HTML and model files together while transcribing. After extraction you can remove the ZIP to save space. No Python installation or GPU is required for either browser workflow.
 
 Imports are limited to ten minutes and 32 MiB per file. The browser must be able to decode the file. If your phone opens a static preview, use a full browser or the hosted Studio. If microphone access is blocked on a local page, use the HTTPS Studio or import a recording. Desktop browser results do not predict phone performance.
 
 ### Reading the live meters
 
-**Speed** divides the unique audio duration processed in this take by time spent on recognition requests. Six seconds of audio processed in three seconds reads 2× real time. Overlapping previews count the audio once and include every request's processing time. Worker startup counts. Idle time and model download do not. This can differ from the [v1.0.0 file benchmark](BENCHMARKS.md).
+**Speed** divides the unique audio duration processed in this take by time spent on recognition requests. Six seconds of audio processed in three seconds reads 2× real time. Overlapping previews count the audio once and include every request's processing time. Worker startup counts. Idle time and model download do not. This can differ from the [file benchmark](BENCHMARKS.md).
 
 **Wasm memory** shows the WebAssembly linear memory allocation. The rest of the browser, temporary buffers and the stored model are separate. **Server RAM** shows the Windows working set of the native Studio server. The server reading excludes GPU memory and the browser. A dash means no current reading is available.
 
@@ -39,7 +39,7 @@ The tested machine reported an RTX 5060 Laptop GPU, driver 591.91 and compute ca
 With Git and 64-bit Python 3.12 installed, run the following in PowerShell.
 
 ```powershell
-git clone --branch v1.0.1 --depth 1 https://github.com/mttcn83/pico-scribe.git
+git clone --branch v1.1.0-preview.1 --depth 1 https://github.com/mttcn83/pico-scribe.git
 Set-Location pico-scribe
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r runtime/requirements.txt
@@ -48,7 +48,7 @@ py -3.12 -m venv .venv
 
 The installer checks [release lengths and SHA-256 hashes](release.json), extracts `runtime/portable/Nano.bin`, installs `runtime/ranker.bin` and generates the local HTML. A matching existing model is reused. If a file fails verification, move it to a backup location before rerunning setup. Do not mix files from different releases.
 
-For an offline installation with dependencies already present, put `Pico-Scribe.zip` and `ranker.bin` from the [same release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) in one directory. Pass that directory to the installer.
+For an offline installation with dependencies already present, put `Pico-Scribe.zip` and `ranker.bin` from the [same release](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1) in one directory. Pass that directory to the installer.
 
 ```powershell
 .\.venv\Scripts\python.exe setup_model.py --from-dir .\downloads

@@ -1,0 +1,39 @@
+{
+  "version": "v1.1.0-preview.1",
+  "baseline_version": "v1.0.1",
+  "baseline_sha256": {
+    "verify_release.py": "48f31034bb412ca53e4077de055ed248cc1925ab8277e1ca895531dce26839d0",
+    "benchmarks/evidence.json": "c29d7a17ae28dc3d7fee2280886994f2d2ac676801776d934bde6d81cdf42d62",
+    "benchmarks/accuracy.json": "2ac40cd5a01c766ae360320806bb0d0f4daa43b4d702aff6dc51364e195e013b",
+    "benchmarks/performance.json": "ce7b2fcbcac92c7a54e01453635963fca845042f18e51bcbcdeaad74ab2aaa32",
+    "benchmarks/replication.json": "a93f8465a23bca6443b56d4dc332f4057b9b2336ee6239d32aa99d96227d1a74"
+  },
+  "inputs_sha256": "0f9c21c174a5342accfd2afdb7fa4468ecc461481b52af6e131073d9fa999d22",
+  "reports_sha256": {
+    "accuracy.json": "7f49ae210dbc498c8095e90be848e915c81b432dc0ac7cd4e75ec5ec6f24e969",
+    "timing.json": "9b5bd775c319fd9c152663a7e08f6a39512f060aec612bd404bacc52272c8462",
+    "performance.json": "7a28712d45fb5b18f6ea963d45fb49f36e8b0915dcd1917411a10e996cda5015",
+    "browser.json": "7d4f158d0bf70113c805f2d1723742f27b8f7d2e79c4765148ecbe06d5ff6a63",
+    "checks.json": "23eef3bab4e870e8bbcf5822154c8851df69fe97b96ce18d63619a0e62037ae8"
+  },
+  "regressions": {
+    "accuracy": [
+      "ami_cleaned",
+      "gigaspeech_cleaned",
+      "voxpopuli_cleaned_aa"
+    ],
+    "timing": [
+      "timed_seconds",
+      "rtf",
+      "latency_mean_ms",
+      "latency_p50_ms",
+      "rtfx"
+    ],
+    "browser_one_core": [
+      "peak_renderer_bytes"
+    ],
+    "browser_two_cores": [
+      "peak_renderer_bytes"
+    ]
+  }
+}

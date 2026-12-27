@@ -15,7 +15,9 @@ __device__ __forceinline__ void expand(const unsigned char *data,
     if (r + bits > 8)
       u |= vals[i + 1] << (8 - r);
     int k = warp * 256 + j * 32 + lane;
-    W h = scales[k / group];
+    // Each deployed 4/5-bit scale is shared by exactly one warp.
+    int scale = bits == 6 ? k / group : warp * 8 + j;
+    W h = scales[scale];
     float s;
     asm("cvt.f32.f16 %0, %1;" : "=f"(s) : "h"(h));
     dst[k] = savew(s * (int(u & ((1 << bits) - 1)) - (1 << (bits - 1))));

@@ -1,16 +1,16 @@
 {
-  "version": "v1.0.1",
+  "version": "v1.1.0-preview.1",
   "files": {
     "Pico-Scribe.zip": {
-      "sha256": "a4e08b16d384a8bbe76f2934867e20ec9f92d72a67228d93ddf73cf77e55d383",
-      "bytes": 286998085
+      "sha256": "0def2232a16dcec0f77fcf1f761e5093c4362c10cbc72d2ae0279da92dedf9e3",
+      "bytes": 287003353
     },
     "ranker.bin": {
-      "sha256": "b856826d90425b659ed66f69414216a15a5dddbe1c40a40bf245065fdab97bbc",
-      "bytes": 18635962
+      "sha256": "c2d62a33f4e04c798ae5b735c56e6a718c7ef121085fc0da4bd42089c47beb64",
+      "bytes": 16564510
     },
     "Nano.bin": {
-      "sha256": "e04e5a620a9a0221a4cc705612fee4c48c8a457712b6fafc17f7c75d85d5abd9",
+      "sha256": "73941882c863079f08654ec5cdd3a92f7ec281b08e2574b0b23de0189dfa725b",
       "bytes": 312306176
     }
   }

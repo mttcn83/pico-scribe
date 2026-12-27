@@ -131,8 +131,111 @@ project_pair(int count, int in, int out, const float *src, float *dst,
     dst[r * out + 1] = base1 + sum(b[r]);
   }
 }
+#ifdef __wasm_simd128__
+// In this range, adding 1.5 * 2^23 rounds to an integer. The low half of
+// each FP32 bit pattern holds its signed two's-complement representation.
+static inline v128_t round_i16x8(v128_t lo, v128_t hi, v128_t scale) {
+  v128_t off = wasm_f32x4_splat(12582912.0f);
+  v128_t a = mac(lo, scale, off), b = mac(hi, scale, off);
+  return wasm_i16x8_shuffle(a, b, 0, 2, 4, 6, 8, 10, 12, 14);
+}
+static inline float peak4(v128_t v) {
+  float a = fmaxf(wasm_f32x4_extract_lane(v, 0), wasm_f32x4_extract_lane(v, 1));
+  float b = fmaxf(wasm_f32x4_extract_lane(v, 2), wasm_f32x4_extract_lane(v, 3));
+  return fmaxf(fmaxf(a, b), 1e-16f);
+}
+static inline float scale_row(const float *src, W *dst, int in, float range) {
+  v128_t z = wasm_i32x4_splat(0);
+  for (int i = 0; i < in; i += 4)
+    z = wasm_u32x4_max(z, wasm_f32x4_abs(wasm_v128_load(src + i)));
+  float scale = peak4(z) / range;
+  v128_t sc = wasm_f32x4_splat(1.f / scale);
+  for (int i = 0; i < in; i += 8)
+    wasm_v128_store(dst + i, round_i16x8(wasm_v128_load(src + i),
+                                         wasm_v128_load(src + i + 4), sc));
+  return scale;
+}
+static inline float scale_kernel(const W *src, W *dst, int in, float range) {
+  v128_t z = wasm_i32x4_splat(0), peak = z;
+  for (int i = 0; i < in; i += 8)
+    peak = wasm_u16x8_max(
+        peak, wasm_v128_and(wasm_v128_load(src + i), wasm_i16x8_splat(0x7fff)));
+  float scale =
+      peak4(wasm_i16x8_shuffle(
+          z, wasm_u16x8_max(peak, wasm_i32x4_shuffle(peak, peak, 2, 3, 0, 1)),
+          0, 8, 1, 9, 2, 10, 3, 11)) /
+      range;
+  v128_t sc = wasm_f32x4_splat(1.f / scale);
+  for (int i = 0; i < in; i += 8)
+    wasm_v128_store(dst + i,
+                    round_i16x8(unpack4(src + i), unpack4(src + i + 4), sc));
+  return scale;
+}
+static __attribute__((noinline)) void project_i16(int rows, int in, int out,
+                                                  float *src, float *dst,
+                                                  W *weights, W *bias) {
+  float scale[T];
+  W packed[T * 2304], kernel[2 * 2304];
+  // Dot products have four independent signed accumulators. The two
+  // worst cases are 192 * 3300^2 and 576 * 1900^2, both below INT32_MAX.
+  // The largest tile lives on the existing 1 MiB bounded WASM stack.
+  _Static_assert(
+      T * 2304 * sizeof(W) + 2 * 2304 * sizeof(W) + T * sizeof(float) < 950000,
+      "projection stack");
+  float range = in == 768 ? 3300.f : 1900.f;
+  for (int r = 0; r < rows; r++)
+    scale[r] = scale_row(src + r * in, packed + r * in, in, range);
+  for (int j = 0; j < out; j += 2) {
+    float s0 = scale_kernel(weights + j * in, kernel, in, range);
+    float s1 = scale_kernel(weights + (j + 1) * in, kernel + in, in, range);
+    float b0 = bias ? f(bias[j]) : 0, b1 = bias ? f(bias[j + 1]) : 0;
+    int i = 0;
+    for (; i + 4 <= rows; i += 4) {
+      v128_t a[4] = {0}, b[4] = {0};
+#pragma clang loop unroll(disable)
+      for (int h = 0; h < in; h += 8) {
+        v128_t p = wasm_v128_load(kernel + h),
+               q = wasm_v128_load(kernel + in + h);
+#pragma clang loop unroll(full)
+        for (int t = 0; t < 4; t++) {
+          v128_t u = wasm_v128_load(packed + (i + t) * in + h);
+          a[t] = wasm_i32x4_add(a[t], wasm_i32x4_dot_i16x8(u, p));
+          b[t] = wasm_i32x4_add(b[t], wasm_i32x4_dot_i16x8(u, q));
+        }
+      }
+#pragma clang loop unroll(full)
+      for (int t = 0; t < 4; t++) {
+        dst[(i + t) * out + j] =
+            b0 + scale[i + t] * s0 * sum(wasm_f32x4_convert_i32x4(a[t]));
+        dst[(i + t) * out + j + 1] =
+            b1 + scale[i + t] * s1 * sum(wasm_f32x4_convert_i32x4(b[t]));
+      }
+    }
+    for (; i < rows; i++) {
+      v128_t a = wasm_i32x4_splat(0), b = wasm_i32x4_splat(0);
+      for (int h = 0; h < in; h += 8) {
+        v128_t u = wasm_v128_load(packed + i * in + h);
+        a = wasm_i32x4_add(a,
+                           wasm_i32x4_dot_i16x8(u, wasm_v128_load(kernel + h)));
+        b = wasm_i32x4_add(
+            b, wasm_i32x4_dot_i16x8(u, wasm_v128_load(kernel + in + h)));
+      }
+      dst[i * out + j] = b0 + scale[i] * s0 * sum(wasm_f32x4_convert_i32x4(a));
+      dst[i * out + j + 1] =
+          b1 + scale[i] * s1 * sum(wasm_f32x4_convert_i32x4(b));
+    }
+  }
+}
+#endif
+
 static void linear(int rows, int in, int out, float *src, float *dst,
                    W *weights, W *bias) {
+#ifdef __wasm_simd128__
+  if ((in == 768 || in == 2304) && rows >= 30 && rows <= T) {
+    project_i16(rows, in, out, src, dst, weights, bias);
+    return;
+  }
+#endif
   for (int start = 0; start < rows; start += 10) {
     int end = start + 10 < rows ? start + 10 : rows;
     for (int j = 0; j < out; j += 2) {
@@ -202,6 +305,54 @@ qkernel(int rows, int in, int out, const float *src, float *dst,
   }
 }
 
+// In WebAssembly, quantize each beam's activations once per projection.
+// SIMD dot products consume eight signed pairs at a time. Each int32 lane
+// sums in/4 products. The widest matrix fits 768 * 16384 * 128 < 2^31.
+// Use the area past the four logit rows in the existing decoder workspace.
+#ifdef __wasm_simd128__
+_Static_assert(4 * 16384 + 2 * 3072 <= T * 2304, "packed activation scratch");
+static void four_beams(int in, int out, const float *src, float *dst,
+                       const int8_t *weights, const float *scale) {
+  unsigned char *packed = (unsigned char *)(a + 4 * 16384);
+  float inverse[4];
+  const float range = in == 1024 ? 32767.f : 16384.f;
+  for (int r = 0; r < 4; r++) {
+    const float *row = src + r * in;
+    float peak = 1e-20f;
+    for (int h = 0; h < in; h++)
+      peak = fmaxf(peak, fabsf(row[h]));
+    v128_t factor = wasm_f32x4_splat(range / peak);
+    inverse[r] = peak / range;
+    for (int h = 0; h < in; h += 8) {
+      v128_t x = wasm_f32x4_mul(wasm_v128_load(row + h), factor);
+      v128_t y = wasm_f32x4_mul(wasm_v128_load(row + h + 4), factor);
+      v128_t lo = wasm_i32x4_trunc_sat_f32x4(wasm_f32x4_nearest(x));
+      v128_t hi = wasm_i32x4_trunc_sat_f32x4(wasm_f32x4_nearest(y));
+      wasm_v128_store(packed + h * 8 + r * 16, wasm_i16x8_narrow_i32x4(lo, hi));
+    }
+  }
+  for (int j = 0; j < out; j += 2) {
+    const int8_t *w = weights + j * in;
+    v128_t s[4] = {0}, t[4] = {0};
+#pragma clang loop unroll(disable)
+    for (int h = 0; h < in; h += 8) {
+      v128_t lo = wasm_i16x8_load8x8(w + h);
+      v128_t hi = wasm_i16x8_load8x8(w + h + in);
+#pragma clang loop unroll(full)
+      for (int r = 0; r < 4; r++) {
+        v128_t v = wasm_v128_load(packed + h * 8 + r * 16);
+        s[r] = wasm_i32x4_add(s[r], wasm_i32x4_dot_i16x8(lo, v));
+        t[r] = wasm_i32x4_add(t[r], wasm_i32x4_dot_i16x8(hi, v));
+      }
+    }
+#pragma clang loop unroll(full)
+    for (int r = 0; r < 4; ++r) {
+      dst[r * out + j] = scale[j] * inverse[r] * sum(wasm_f32x4_convert_i32x4(s[r]));
+      dst[r * out + j + 1] = scale[j + 1] * inverse[r] * sum(wasm_f32x4_convert_i32x4(t[r]));
+    }
+  }
+}
+#else
 // In the steady four-beam loop, convert only the current group of four
 // int8 weights per channel. This keeps fewer live SIMD values without
 // changing any input, multiply-add, reduction or channel scale.
@@ -234,7 +385,7 @@ four_beams(int in, int out, const float *src, float *dst,
     }
   }
 }
-
+#endif
 
 static void linearq(int rows, int in, int out, const float *src, float *dst,
                     const int8_t *weights, const float *scale) {

@@ -101,6 +101,17 @@ test('Established repeats resist brief smoothing and still allow an actual delet
     assert.equal(corrected(after+' in the rain.'),after+' in the rain.');
   }
 });
+test('A settled substitution can be reversed without flickering or delaying the live tail', () => {
+  const suffix = ' read the last page of the book in the garden beside the old house';
+  const before = 'She' + suffix;
+  const after = 'We' + suffix;
+  const send = settled(before);
+  assert.equal(send(after + ' as'), before + ' as');
+  assert.equal(send(after + ' as the'), after + ' as the');
+  assert.equal(send(before + ' as the sun'), after + ' as the sun');
+  assert.equal(send(before + ' as the sun came'), after + ' as the sun came');
+  assert.equal(send(before + ' as the sun came up'), before + ' as the sun came up');
+});
 test('The 843 existing clean progressions still render immediately', () => {
   let count = 0;
   for (const {text} of passages) {

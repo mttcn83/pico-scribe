@@ -1,0 +1,146 @@
+{
+  "version": "v1.1.0-preview.1",
+  "baseline": "v1.0.1",
+  "model_sha256": "73941882c863079f08654ec5cdd3a92f7ec281b08e2574b0b23de0189dfa725b",
+  "fit": {
+    "parameters": 632064,
+    "tensors": 457,
+    "seed": 67181,
+    "torch": "2.14.1+cu130",
+    "acoustic_only": true,
+    "objective": "anchored",
+    "steps": 180,
+    "lr": 3e-06,
+    "seen": {
+      "libri": 750,
+      "voxpopuli": 447,
+      "ami": 62,
+      "fleurs": 369,
+      "pair": 206
+    }
+  },
+  "rounding": {
+    "changed_tensors": 397,
+    "changed_values": 267871
+  },
+  "replay": {
+    "human": {
+      "inputs": 51,
+      "words": 1064,
+      "file_errors": 30,
+      "live_errors": 31,
+      "false_speech": 0,
+      "requested": 583,
+      "served": 583,
+      "finals": 54,
+      "rewrites": 207,
+      "final_rewrites": 63,
+      "visible_max_run": 2
+    },
+    "synthetic": {
+      "inputs": 10,
+      "words": 590,
+      "file_errors": 0,
+      "live_errors": 0,
+      "false_speech": 0,
+      "requested": 356,
+      "served": 356,
+      "finals": 21,
+      "rewrites": 44,
+      "final_rewrites": 30,
+      "visible_max_run": 2
+    },
+    "control": {
+      "inputs": 2,
+      "words": 0,
+      "file_errors": 0,
+      "live_errors": 0,
+      "false_speech": 0,
+      "requested": 9,
+      "served": 9,
+      "finals": 1,
+      "rewrites": 0,
+      "final_rewrites": 0,
+      "visible_max_run": 0
+    }
+  },
+  "paired_accuracy": {
+    "draws": 2000,
+    "statistic": "Mean across seven splits, latest minus reference, percentage points",
+    "resampling": "Paired by scoring unit within splits. Whole calls for Earnings22. No speaker clustering or adjustment for repeated use.",
+    "latest_minus_reference": {
+      "stable": {
+        "delta_pp": -0.018155892313704784,
+        "percentile_95_pp": [
+          -0.048955014111138846,
+          0.007982147780771371
+        ]
+      },
+      "stock-nano": {
+        "delta_pp": -0.0645502854669504,
+        "percentile_95_pp": [
+          -0.1418877616534672,
+          0.00311565443167263
+        ]
+      },
+      "cohere-2": {
+        "delta_pp": 0.6653437524503579,
+        "percentile_95_pp": [
+          0.5775875712354399,
+          0.7634039256382573
+        ]
+      }
+    },
+    "scoring_units_vs_stable": {
+      "ami_cleaned": {
+        "fewer_errors": 76,
+        "more_errors": 103,
+        "unchanged_count": 7536,
+        "stable_errors": 6501,
+        "latest_errors": 6534
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "fewer_errors": 4,
+        "more_errors": 2,
+        "unchanged_count": 0,
+        "stable_errors": 796,
+        "latest_errors": 794
+      },
+      "gigaspeech_cleaned": {
+        "fewer_errors": 160,
+        "more_errors": 192,
+        "unchanged_count": 18405,
+        "stable_errors": 28909,
+        "latest_errors": 28955
+      },
+      "spgispeech": {
+        "fewer_errors": 410,
+        "more_errors": 272,
+        "unchanged_count": 38659,
+        "stable_errors": 30854,
+        "latest_errors": 30680
+      },
+      "urgent2024": {
+        "fewer_errors": 46,
+        "more_errors": 31,
+        "unchanged_count": 923,
+        "stable_errors": 1579,
+        "latest_errors": 1557
+      },
+      "monsoon_en_in": {
+        "fewer_errors": 30,
+        "more_errors": 15,
+        "unchanged_count": 2057,
+        "stable_errors": 1410,
+        "latest_errors": 1393
+      },
+      "voxpopuli_cleaned_aa": {
+        "fewer_errors": 8,
+        "more_errors": 7,
+        "unchanged_count": 613,
+        "stable_errors": 288,
+        "latest_errors": 289
+      }
+    }
+  }
+}

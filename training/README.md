@@ -1,6 +1,6 @@
 # Fine-tune Pico Scribe locally
 
-Pico Scribe v1.0.0 ships a single 312,306,176-byte transcription pack with no embedded adapters. The training tools reconstruct its frozen weights and train a separate rank-16 LoRA checkpoint. You can compare checkpoints on your own recordings and continue a run without changing the deployed model.
+Pico Scribe v1.1.0-preview.1 ships a single 312,306,176-byte transcription pack with no embedded adapters. The training tools reconstruct its frozen weights and train a separate rank-16 LoRA checkpoint. You can compare checkpoints on your own recordings and continue a run without changing the deployed model.
 
 **Deployment limit.** The compact native and browser engines cannot load these research checkpoints. Training and scoring use PyTorch. Their performance and memory use differ from the packaged recognizer. See [training history and attribution](PROVENANCE.md) for the earlier experiments and data sources.
 

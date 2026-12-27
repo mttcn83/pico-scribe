@@ -22,8 +22,23 @@ def blocks(n):
 
 
 WEIGHTS = HERE / "portable/Nano.bin"
-RING = 5
+RING = 4
 KEEP = 4
+
+
+def sustained_noise(audio):
+    """Detect a high background floor without changing quiet or short clips."""
+    count = len(audio) // 320
+    if count < 50:
+        return False
+    x = audio[:count * 320].reshape(-1, 320)
+    energy = np.einsum("ij,ij->i", x, x)
+    # Require both a high floor and stationary quieter frames. The 10th and
+    # 25th percentiles must be within 2 dB, even during continuous speech.
+    lo, hi = count // 10, count // 4
+    ordered = np.partition(energy, (lo, hi))
+    # Reserve the floor for heavy noise (within 10 dB of the mean power).
+    return ordered[lo] > energy.mean() * 0.1 and ordered[lo] > ordered[hi] * 0.63
 
 
 class Engine:
@@ -31,7 +46,7 @@ class Engine:
         meta = (HERE / "native.json").read_bytes()
         if (
             hashlib.sha256(meta).hexdigest()
-            != "6271758cdc4b4e72a73f115ddac3a62e3badbe1d2503bd046209344948fed722"
+            != "7d65b30696d0e7c0cf67b6210b36b86992d7f3ba1d17153596d21e1d410df3b7"
         ):
             raise ValueError(
                 "Wrong native model layout. Use the matching native.json and Nano.bin."
@@ -67,7 +82,7 @@ class Engine:
             WEIGHTS.open("rb", buffering=0) for _ in range(RING - 1)
         ]
         self.pool = ThreadPoolExecutor(
-            max_workers=RING, thread_name_prefix="nano-reader"
+            max_workers=RING, thread_name_prefix="nano-reader", initializer=self._bind_reader
         )
         file = self.file
         try:
@@ -221,7 +236,8 @@ class Engine:
         g = self.g
         g.upload(self.kv, packet)
         g.launch("fft_mel", frames, 256, self.kv, self.w("mel"), self.a, n)
-        g.launch("normalize_mel", 1, 128, self.a, self.feat, frames)
+        floor = 1.5 if sustained_noise(audio) else 0.0
+        g.launch("normalize_mel", 1, 128, self.a, self.feat, frames, floor)
         return frames
 
     def conv(self, frames):
@@ -282,6 +298,11 @@ class Engine:
             "residual", blocks(n * d), 256, self.x, self.y, bias, n * d, d, scale
         )
 
+    def decoder_residual_norm(self, p, n):
+        self.g.launch(
+            "decoder_residual_norm", n, 256, self.x, self.y, self.z, self.w(p + ".weight")
+        )
+
     def linear(self, p, n, ind, out, dst, adapter=None):
         g = self.g
         g.mm(self.w(p + ".weight"), self.z, dst, n, ind, out)
@@ -310,7 +331,9 @@ class Engine:
             size,
         )
         self.linear(down, n, size, d, self.y)
-        self.residual(down if encoder else None, n, d, 0.5 if encoder else 1.0)
+        if encoder:
+            self.residual(down, n, d, 0.5)
+        # Decoder residuals are applied together with the next normalization.
 
     def heads(self, key, data, n, dim, heads, rotary, state=0):
         self.g.launch(
@@ -446,9 +469,9 @@ class Engine:
             int(prompt),
             g.quant[self.w("d.embedding.token_embedding.weight")],
         )
+        self.norm("d.layers.0.self_norm", n, H)
         for i in range(4):
             p = f"d.layers.{i}."
-            self.norm(p + "self_norm", n, H)
             a = p + "self_attention."
             keys = ("q","k","v")
             dests = (self.q,self.k,self.v)
@@ -496,8 +519,7 @@ class Engine:
                 int(prompt),
             )
             self.linear(a + "o_proj", n, H, H, self.y, p + "self_attn.o_proj")
-            self.residual(None, n, H)
-            self.norm(p + "cross_norm", n, H)
+            self.decoder_residual_norm(p + "cross_norm", n)
             a = p + "cross_attention."
             self.linear(a + "q_proj", n, H, H, self.q, p + "encoder_attn.q_proj")
             self.heads(a + "q_norm", self.q, n, 128, 8, False)
@@ -517,10 +539,10 @@ class Engine:
                 int(prompt),
             )
             self.linear(a + "o_proj", n, H, H, self.y, p + "encoder_attn.o_proj")
-            self.residual(None, n, H)
-            self.norm(p + "ffn_norm", n, H)
+            self.decoder_residual_norm(p + "ffn_norm", n)
             self.mlp(p + "ffn.", n, H, 3072, False)
-        self.norm("d.final_norm", n, H)
+            next_norm = f"d.layers.{i + 1}.self_norm" if i < 3 else "d.final_norm"
+            self.decoder_residual_norm(next_norm, n)
         emb = self.w("d.embedding.token_embedding.weight")
         g.mm(
             emb,
@@ -537,8 +559,16 @@ class Engine:
         self.g.launch("beam_start", 1, 256, self.state)
         self.text.decode(True)
 
+    def _bind_reader(self):
+        # These dedicated threads exit before close releases the CUDA context.
+        check(self.g.cu.cuCtxSetCurrent(self.g.ctx))
+
     def _fill(self, j):
         slot = j % RING
+        if j >= RING:
+            # The copy completion protects this slot. The inference thread
+            # may submit work for every other slot while this one waits.
+            check(self.g.cu.cuEventSynchronize(self.g.events[4 + slot]))
         src = self.files[slot]
         start = KEEP + j
         src.seek(self.offsets[start])
@@ -550,21 +580,23 @@ class Engine:
         return [base]
 
     def transcribe(self, audio, tokenizer):
-        feat = self.features(audio)
-        if feat is None:
+        if len(audio) < 480:
             return []
         try:
-            return self._run(feat, tokenizer)
+            # The initial transfers only need the pinned staging buffers.
+            # Read into those buffers while computing the input features.
+            slots = [self.pool.submit(self._fill, j) for j in range(RING)]
+            return self._run(self.features(audio), tokenizer, slots)
         except BaseException:
             # Never reuse a slot if a read or an asynchronous transfer failed.
             self.close()
             raise
 
-    def _run(self, feat, tokenizer):
+    def _run(self, feat, tokenizer, slots):
         g = self.g
-        slots = [self.pool.submit(self._fill, j) for j in range(RING)]
         n = self.conv(feat)
-        g.upload(self.length, np.array([n], dtype=np.int32))
+        # Set one 32-bit element on the compute stream without waiting on the host.
+        check(g.cu.cuMemsetD32Async(P(self.length), c.c_uint(n), c.c_size_t(1), g.stream))
         bucket = next(x for x in (64, 128, 192, 256, 448) if n <= x)
         g.once((bucket, 0), lambda: self.encode(bucket, 0, self.banks))
         g.record(2, g.stream)
@@ -579,17 +611,13 @@ class Engine:
             pad = self.enc["adapter_bytes"] if start < 16 else 0
             g.transfer(self.layers[bank] + pad, ptrs[0], self.sizes[start])
             g.signal(4 + slot, g.copy, g.stream)
+            if start + RING < 24:
+                slots[slot] = self.pool.submit(self._fill, j + RING)
             g.once(
                 (bucket, bank, self.precision[start], start >= 16, start == 23),
                 lambda start=start, ptrs=ptrs: self.encode(bucket, start, ptrs),
             )
             g.record(2 + bank, g.stream)
-            # Keep one block enqueued while waiting for the preceding block.
-            # Its completion event protects the pinned bytes from early reuse.
-            if j >= 1 and (j - 1 + RING) + KEEP < 24:
-                previous = (j - 1) % RING
-                check(g.cu.cuEventSynchronize(g.events[4 + previous]))
-                slots[previous] = self.pool.submit(self._fill, j - 1 + RING)
         g.once("prompt", self.start)
         g.decode_until_done(lambda: self.text.decode(False), self.state)
         g.launch("beam_finalize", 1, 256, self.state, self.temp)

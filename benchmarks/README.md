@@ -1,30 +1,30 @@
 # Reproduce the Pico Scribe benchmarks
 
-The GPU comparison and the English accuracy evaluation use different recordings and scoring rules. Studio v1.0.1 uses the v1.0.0 checkpoint. Its browser speed meter measures each take separately.
+For **v1.1.0-preview.1**, see the [matched measurements](../BENCHMARKS.md) and [preview reports](preview/). Use the same commands below with the preview tag and separate data and output folders. The original reports in this directory are pinned stable baselines. The GPU comparison and the English accuracy evaluation use different recordings and scoring rules. Studio v1.0.1 uses the v1.0.0 checkpoint. Its browser speed meter measures each take separately.
 
 | Question | Where to look |
 |---|---|
 | Can I try this without using the command line? | [Windows benchmark kit](../quickcheck/) · extract the ZIP and double-click **Run benchmark.cmd** |
-| How fast was each engine on the same audio? | [Timing report](performance.json) · use `same_session_recheck` for the single Pico Scribe pass |
-| How much did the timings vary? | [Second run](replication.json) · [differences by engine](../BENCHMARKS.md#replication-with-the-published-cli) |
-| How often did the models miss words? | [Seven English datasets](../OPEN_ASR.md) · [error counts](accuracy.json) |
+| How fast was each engine on the same audio? | [Preview timing report](preview/performance.json) · use `same_session_recheck` for the single Pico Scribe pass |
+| How much did the timings vary? | [Matched timings](preview/timing.json) · [five engines](../BENCHMARKS.md#five-engines) |
+| How often did the models miss words? | [Seven English datasets](../OPEN_ASR.md) · [preview error counts](preview/accuracy.json) |
 | What went into each pass? | [File order and hashes](utterances.csv) · [checkpoint revisions](protocol.py) |
-| How do I check the published results? | [Recorded fingerprints](evidence.json) · [verification code](../verify_release.py) |
+| How do I check the published results? | [Recorded fingerprints](preview/evidence.json) · [verification code](../verify_preview.py) |
 
 ## Check the checkout without a GPU
 
 From the repository root, run these commands with Python 3.12. They use the standard library and require no model download.
 
 ```sh
-python verify_release.py
+python verify_preview.py
 python -m unittest discover -s benchmarks/tests -v
 ```
 
 The verifier checks that the source, inputs and reports match the recorded fingerprints. The tests also compare edit counts and model sizes between the two published sessions. To measure speed on your machine, [run the GPU comparison](#reproduce-the-measurement).
 
-## Single pass on the same 256 files
+## Stable baseline on the same 256 files
 
-Each model processed 1,796.62 seconds of English speech, one file at a time. All five rows below come from the same session. The Scribe row is `same_session_recheck` in the JSON. Latencies are milliseconds from starting a file read to receiving its complete transcript.
+Each model processed 1,796.62 seconds of English speech, one file at a time. All five rows below come from the original v1.0.0 session. The [preview session](../BENCHMARKS.md#five-engines) uses the same files. The Scribe row is `same_session_recheck` in the JSON. Latencies are milliseconds from starting a file read to receiving its complete transcript.
 
 | Model | Speed | RTF | Mean ms | p50 ms | p95 ms | WER | Peak RAM MB | Sampled VRAM MB | Model MB |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -44,7 +44,7 @@ For a guided run on Windows x64, use the [benchmark kit](../quickcheck/). It inc
 
 The GPU run is optional. It targets Windows x64, an NVIDIA driver, a compute capability 12.0 GPU and Python 3.12. The test machine had an RTX 5060 Laptop GPU, an Intel Core i7-14650HX and Windows 11. We used PyTorch 2.14.1+cu130 and Transformers 5.27.1. The reference checkpoints total about 9.3 GB and the three dataset shards add about 1.15 GB before framework installation.
 
-Run these PowerShell commands from a fresh checkout of [Pico Scribe](https://github.com/mttcn83/pico-scribe) at tag `v1.0.0`. Use a new data folder and a new results folder outside the checkout.
+Run these PowerShell commands from a fresh checkout of [Pico Scribe](https://github.com/mttcn83/pico-scribe) at tag `v1.1.0-preview.1` for Latest or `v1.0.1` for Stable. Use a new data folder and a new results folder outside the checkout.
 
 ```powershell
 py -3.12 -m venv .venv

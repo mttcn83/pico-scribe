@@ -2,6 +2,16 @@
 
 Pico Scribe is an independent adaptation of [Cohere Labs' Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) at revision `d99838e261282b5198596c33d7a106ca66230ff0`. The model card lists [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Pico Scribe uses mixed-precision quantization, custom packing and a local ranker. See the release notices for model, tokenizer and runtime credits.
 
+## Encoder fine-tune
+
+The preview starts from v1.0.1 and trains 632,064 encoder parameters in 457 tensors. The bridge, decoder and quantized projection matrices remain frozen. Training ran for 180 updates with a learning rate of 0.000003 and seed 67181. There were 1,834 training presentations, counting repeats and constructed pairs. Of these, 750 came from LibriSpeech, 447 from VoxPopuli, 369 from FLEURS, 62 from AMI and 206 from paired examples.
+
+The frozen starting model supplies the target distribution. A clean teacher can shift probability toward a reference word when it gives the word more support. End tokens and joined-speaker examples retain the original targets. See [training sources and teacher revision](../runtime/NOTICES.txt).
+
+After BF16 rounding, 267,871 values across 397 tensors differ from the starting weights. The updates are stored directly in the pack. There is no teacher or additional adapter at inference. The [recorded training settings](../benchmarks/preview/checks.json) describe this run. The public LoRA tools below train separate adapters and cannot reproduce this fine-tune bit for bit.
+
+## Starting model
+
 **Pico Scribe v1.0.0** uses the quantized Nano transcription weights without LoRA updates. Removing the zeroed adapter storage saved 7,077,888 bytes. The resulting `Nano.bin` is 312,306,176 bytes with SHA-256 `e04e5a620a9a0221a4cc705612fee4c48c8a457712b6fafc17f7c75d85d5abd9`. The [training CLI](README.md) starts a new external adapter or loads a matching local research checkpoint.
 
 ## Earlier embedded-adapter experiments

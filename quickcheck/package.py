@@ -16,15 +16,15 @@ ASSETS = {
         "https://raw.githubusercontent.com/astral-sh/uv/0.14.0/LICENSE-MIT",
         "1cc45f0d9906624c92d834f7890c75f1f6fc6e5216743a8a26cb089dd0ca72b3"),
     "downloaded-sdk.zip": (
-        "https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/"
-        "Pico-Scribe-SDK-Experimental-c3aba01.zip",
-        "0731bcbde94319dd0bd8d58de349690f43b9a2eda50ee1221ae10268ed070671"),
+        "https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/"
+        "Pico-Scribe-SDK-v1.1.0-preview.1.zip",
+        "32a8588e480d088927a442e03adde6817ed4562c7af8a646ead8eb7ece3309c7"),
 }
 SOURCES = (
     "LICENSE", "licenses/Apache-2.0.txt", "setup_model.py", "release.json",
     "quickcheck/__init__.py", "quickcheck/run.py", "runtime/NOTICES.txt",
     "runtime/requirements.txt", "runtime/native.json",
-    "runtime/metadata/tokenizer.json", "runtime/speech8.cubin", "runtime/device.py",
+    "runtime/portable/source/vocab.json", "runtime/speech8.cubin", "runtime/device.py",
     "runtime/engine.py", "runtime/nano.py", "runtime/ranker.py", "runtime/voice.py",
     "benchmarks/__init__.py", "benchmarks/__main__.py", "benchmarks/compare.py",
     "benchmarks/gpu_memory.py", "benchmarks/metrics.py", "benchmarks/protocol.py",

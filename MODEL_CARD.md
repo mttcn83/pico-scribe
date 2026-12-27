@@ -1,10 +1,10 @@
-# Pico Scribe v1.0.0
+# Pico Scribe v1.1.0-preview.1
 
-**Studio v1.0.1** packages this same model with [live speed and memory readings](USAGE.md#reading-the-live-meters). The weights, native ranking index and inference engines are unchanged. All benchmark results on this card were measured on v1.0.0.
+**Latest preview** · English automatic speech recognition · [Stable v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1)
 
-Pico Scribe transcribes English speech locally. It uses one compact set of weights in a CPU browser engine and a Windows CUDA engine. It works with both recorded files and microphone input through Studio.
+This encoder fine-tune runs locally on recorded speech and microphone input. The native Windows CUDA engine, browser and CPU library share one set of model weights. Their decoding and numerical kernels differ.
 
-[Try Studio](https://mttcn83.github.io/pico-scribe/try/) · [CLI and Python examples](USAGE.md) · [Recognition accuracy](OPEN_ASR.md) · [Performance](BENCHMARKS.md)
+[Offline Studio](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) · [CPU SDK](sdk/) · [Windows benchmark kit](quickcheck/) · [CLI and Python](USAGE.md)
 
 ## Model details
 
@@ -28,28 +28,27 @@ The encoder quantization used activations from 320 LibriSpeech training recordin
 
 The native ranker uses [LibriSpeech language resources](https://www.openslr.org/11/) to select among candidate transcripts. It includes safeguards for repeated words and spoken fillers. The pack contains no recordings or reference transcripts. See the [source credits](runtime/NOTICES.txt) and [training notes](training/PROVENANCE.md). The [training tools](training/README.md) can fit and score separate research adapters. Neither deployed engine loads these checkpoints.
 
-## Files
+The preview updates selected BF16 encoder parameters over 180 steps using LibriSpeech, VoxPopuli, FLEURS, AMI and constructed pairs. The bridge and decoder are frozen. After rounding, 267,871 stored values changed. [Training procedure](training/PROVENANCE.md) · [Credits and changes](runtime/NOTICES.txt)
 
-| File | Bytes | Purpose |
-|---|---:|---|
-| `Pico-Scribe.zip` | [See manifest](release.json) | Versioned offline Studio, compressed weights, instructions and notices |
-| `Nano.bin` | 312,306,176 | Shared weights extracted from the archive |
-| `ranker.bin` | 18,635,962 | Additional native ranking data |
+## Files and hardware
 
-The installed native model files total **330,942,138 bytes**, excluding code, tokenizer, dependencies and caches. The archive already includes the weights. [Release metadata](release.json) records the expected length and SHA-256 of each file.
+| File | Bytes | Use |
+|:--|--:|:--|
+| [Nano.bin](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Nano.bin) | 312,306,176 | Shared model, included in the ZIP |
+| [ranker.bin](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/ranker.bin) | 16,564,510 | Additional CUDA ranking index |
+| [Pico-Scribe.zip](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) | 287,003,353 | Offline Studio with weights, licenses and instructions |
+
+Native model data totals 328,870,686 bytes. Allow extra space for dependencies and working memory. Check files against [release.json](release.json) before installation.
+
+- **CUDA** requires Windows x64, an NVIDIA driver and compute capability 12.0 for the supplied kernel. Tested on an RTX 5060 Laptop GPU with Python 3.12.
+- **Browser** requires WebAssembly SIMD, workers, local file access and Web Audio. Microphone permission depends on the browser. Use a file if the browser denies local microphone access.
+- **Native CPU SDK** needs no Python or CUDA. Windows x64 passed CPU speech tests. The remaining desktop and Android binaries passed build checks. Swift package source is included. Device testing remains open. [SDK support](sdk/#platforms)
 
 ## Evaluation
 
-| Question | Measured result | Scope |
-|---|---|---|
-| How often were words wrong? | **5.221% mean WER** | Native engine, seven public English splits, 69,884 inputs, equal weight per split |
-| How fast was native transcription? | **177.76× real time** | Windows, RTX 5060 Laptop GPU, 256 short LibriSpeech files, one at a time |
-| How much native memory was observed? | **327 MB RAM**, **270 MB VRAM** | Peak process working set and highest sampled dedicated GPU usage |
-| How fast was browser inference? | **2.54× real time** | Desktop Brave with GPU acceleration disabled, two runs of 36 clips |
+Mean word error rate was **5.203%** for Latest and **5.221%** for Stable. Across 1,548,677 reference words, Latest made 135 fewer word errors. Compared with Stable, the preview lost ground on AMI (+33), GigaSpeech (+46), VoxPopuli (+1). Stock Nano averaged 5.268% and full Cohere averaged 4.538%. The paired 95% interval for the change from Stable includes zero. These local regression results cover 69,884 recordings across seven previously evaluated splits. [Error counts and uncertainty](OPEN_ASR.md)
 
-On the seven splits, stock Nano averaged 5.268% WER and full Cohere 2.0 averaged 4.538%. The paired 95% interval for the change from Nano included zero. Full Cohere had lower WER on all seven splits. Pico Scribe ranged from 1.620% on VoxPopuli to 8.514% on URGENT 2024. These are local regression measurements on previously evaluated data. No leaderboard submission was made.
-
-See [Open ASR results](OPEN_ASR.md) for error counts, normalization, uncertainty and prior exposure. The [performance report](BENCHMARKS.md) covers timing boundaries, per-process memory and comparison engines. File throughput excludes startup and does not predict live caption latency. The browser ran on different recordings. Physical phone speed and memory remain unmeasured.
+The matched four-pass CUDA run measured 176.77× real time, 308.65 MB peak process RAM and 270.23 MB sampled GPU memory. On a separate 24-clip panel, the browser worker reached 2.09× on two laptop efficiency cores. These are file measurements. Physical phone performance and live caption delay remain unmeasured. [Benchmark protocol](BENCHMARKS.md)
 
 ## Intended use and limits
 

@@ -47,7 +47,8 @@ extern "C" __global__ void fft_mel(const float *input, const float *filters,
 
 // One thread per channel, traversing contiguous 128-channel frames.
 // Keep the ordered sums of the original row-major NumPy reduction.
-extern "C" __global__ void normalize_mel(const float *mel, W *dst, int frames) {
+extern "C" __global__ void normalize_mel(const float *mel, W *dst, int frames,
+                                         float min_sd) {
   int ch = threadIdx.x;
   float sum = 0.f, ss = 0.f;
 #pragma unroll 32
@@ -59,6 +60,9 @@ extern "C" __global__ void normalize_mel(const float *mel, W *dst, int frames) {
     ss += __fmul_rn(x, x);
   }
   float sd = sqrtf(ss / (frames - 1)) + 1.e-5f;
+  // Low-variance bands in a sustained noise floor otherwise receive the
+  // same weight as bands with strong speech modulation.
+  sd = fmaxf(sd, min_sd);
 #pragma unroll 16
   for (int t = 0; t < frames; ++t) {
     int i = t * 128 + ch;

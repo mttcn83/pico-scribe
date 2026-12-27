@@ -74,6 +74,24 @@ KERNEL normw(const float *x, W *dst, const W *w, int d) {
   for (int i = threadIdx.x; i < d; i += blockDim.x)
     dst[j + i] = savew(x[j + i] * a * loadw(w[i]));
 }
+// One 256-thread block per decoder row. Keep normw's exact FP32 summation
+// order and use one set of registers for both the residual and the next norm.
+KERNEL decoder_residual_norm(float *x, const float *y, W *dst, const W *w) {
+  constexpr int d = 1024;
+  int base = blockIdx.x * d + threadIdx.x;
+  float v[4], s = 0.f;
+#pragma unroll
+  for (int k = 0; k < 4; ++k) {
+    int j = base + 256 * k;
+    v[k] = x[j] + (y[j] + 0.f);
+    x[j] = v[k];
+    s += v[k] * v[k];
+  }
+  float a = rsqrtf(reduce(s) / d + 2.44140625e-10f);
+#pragma unroll
+  for (int k = 0; k < 4; ++k)
+    dst[base + 256 * k] = savew(v[k] * a * loadw(w[threadIdx.x + 256 * k]));
+}
 KERNEL residual(float *x, const float *y, const W *bias, int n, int d,
                 float scale) {
   ITEM;

@@ -197,7 +197,8 @@ def main(argv=None):
             report["runtime_sha256"] = {
                 name: digest(runtime / name)
                 for name in ("portable/Nano.bin", "ranker.bin", "native.json", "speech8.cubin",
-                             "metadata/tokenizer.json", "nano.py", "engine.py", "ranker.py", "voice.py")
+                             "metadata/tokenizer.json", "portable/source/vocab.json",
+                             "nano.py", "engine.py", "ranker.py", "voice.py")
             }
             contents = json.dumps(report, indent=2, allow_nan=False)
             with dest.open("x", encoding="utf8") as out:

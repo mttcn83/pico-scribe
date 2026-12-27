@@ -4,17 +4,68 @@ import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from engine import Engine
-from ranker import Ranker
-from voice import has_voice
-from tokenizers import Tokenizer
+from ranker import open_ranker
+from voice import has_voice, level_step
 
 root = Path(__file__).resolve().parent
+
+
+class TextDecoder:
+    """Decode the fixed English vocabulary without loading a training tokenizer."""
+
+    def __init__(self):
+        raw = (root / "portable/source/vocab.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "288efaba1a360959f6f8ed5305931ecc07859c4aaf5b0daaa134fe9fe1e600fd":
+            raise ValueError("Unexpected decoder vocabulary")
+        self.pieces = json.loads(raw)
+
+    def decode(self, ids, *, skip_special_tokens=True):
+        if not skip_special_tokens:
+            raise ValueError("Transcription only supports speech tokens")
+        out = []
+        run = bytearray()
+
+        def flush():
+            try:
+                out.append(run.decode("utf-8"))
+            except UnicodeDecodeError:
+                # The upstream ByteFallback decoder replaces the entire invalid run.
+                out.append("\ufffd" * len(run))
+            run.clear()
+
+        for token in ids:
+            if token < 0:
+                raise ValueError("Invalid token ID")
+            if token < 255 or token >= len(self.pieces):
+                continue
+            if token < 511:
+                run.append(token - 255)
+                continue
+            if run:
+                flush()
+            out.append(self.pieces[token])
+        if run:
+            flush()
+        return "".join(out).removeprefix(" ")
+
+
+def downmix(audio):
+    """Avoid erasing speech captured with a reversed stereo channel."""
+    mono = audio.mean(axis=1)
+    if audio.shape[1] == 2:
+        power = np.einsum("ij,ij->j", audio, audio, dtype=np.float64)
+        mixed = np.einsum("i,i->", mono, mono, dtype=np.float64)
+        if 40 * mixed < power.sum():
+            return audio[:, int(power.argmax())].copy()
+    return mono
 
 
 def audio_chunks(path):
@@ -36,7 +87,7 @@ def audio_chunks(path):
                 break
             last = stream.tell() >= len(stream)
             if audio.ndim == 2:
-                audio = audio.mean(axis=1)
+                audio = downmix(audio)
             if resampler:
                 audio = resampler.resample_chunk(audio, last=last)
             pending = np.concatenate((pending, audio)) if pending.size else audio
@@ -56,8 +107,8 @@ def audio_chunks(path):
 
 class Transcriber:
     def __init__(self):
-        self.tokenizer = Tokenizer.from_file(str(root / "metadata/tokenizer.json"))
-        self.ranker = Ranker()
+        self.tokenizer = TextDecoder()
+        self.ranker = open_ranker()
         try:
             self.base = Engine()
         except BaseException:
@@ -83,6 +134,7 @@ class Transcriber:
             raise ValueError("Expected finite mono PCM up to 35 seconds")
         if not has_voice(audio):
             return ""
+        audio = level_step(audio)
         # The feature extractor applies a fixed dither and log floor. Bring
         # very quiet speech above them, after VAD, without changing the take.
         peak = max(abs(float(audio.min())), float(audio.max()))

@@ -1,6 +1,10 @@
 # Release history
 
-The [latest download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
+## [v1.1.0-preview.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1) · Latest preview
+
+The encoder fine-tune changes 267,871 stored values. The model remains 312,306,176 bytes. The CUDA engine uses a smaller ranking index and a vocabulary decoder. The CPU worker releases consumed audio buffers earlier. The SDK ships a versioned C interface, six desktop libraries, four Android builds and Swift package source.
+
+The preview has [split-level regressions](OPEN_ASR.md) and remains opt-in. [Stable v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) still serves the hosted Studio and default downloads. Keep separate checkouts for each version.
 
 ## [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) · 2026-12-27
 

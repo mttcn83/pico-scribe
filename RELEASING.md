@@ -1,8 +1,14 @@
 # Publishing a checkpoint
 
-The project has one rolling release channel. **Latest** points to the current tag. Never replace a numbered asset, retag an earlier commit or mix a ranking index with weights from a different release.
+**Stable** is the default for installations, the hosted Studio and GitHub's standard download link. [**Latest**](https://github.com/mttcn83/pico-scribe/tree/latest) is the public preview branch. Its numbered prereleases are opt-in. Preserve all prior tags and assets. Keep weights, ranking index and source from the same tag.
 
-## Before tagging
+## Preview checks
+
+Review all seven splits against the pinned stable baseline. Run `python verify_preview.py --assets` on the preview checkout with the release ZIP in `runtime/` and the matching model installed. This checks provenance and records any regressions in the evidence. The separate `python verify_preview.py --promotion` check must reject **any** increase in edits on an individual split, even if the average improves or the rounded WER is unchanged.
+
+Publish a preview only after testing, with its losses listed and GitHub's prerelease flag set. Leave the stable branch, default downloads, Pages deployment and model files at the Hub root unchanged. Update the two channel links and checksums only after verifying public downloads. Stable promotion requires a separate release, new evaluation, passing stable checks and review.
+
+## Before tagging a stable release
 
 1. Create a fresh checkout and keep the preceding release as a separate worktree. Update the version in the installer, packager, notices, Studio, model card and site. Record the changes and limitations in [CHANGELOG.md](CHANGELOG.md).
 2. Place the tested weights and ranker in the paths documented in the [model card](MODEL_CARD.md). Rebuild the HTML with `python runtime/portable/source/build.py` and `python runtime/build_studio.py`. Run `python runtime/bundle.py --update-release`. Generate `SHA256SUMS` from the new manifest in its existing file order.
@@ -21,7 +27,7 @@ python verify_release.py --assets
 
 The verifier checks the original release evidence, model and ranking index hashes, inference code, benchmark inputs and unchanged report bytes. It records a fresh fingerprint of the complete release inputs, including the Studio code and new manifest. Only v1.0.1 can use this specific v1.0.0 evidence. Future releases must provide matching new measurements and pass the regression checks above.
 
-## Release and Pages
+## Stable release and Pages
 
 After CI passes, create a new annotated or lightweight tag on the reviewed commit. In PowerShell, with GitHub CLI authenticated in the project checkout, use the tag recorded in the manifest.
 
