@@ -6,6 +6,8 @@ Pico Scribe uses one English model. For a microphone or a saved recording, [open
 |---|---|---|
 | Web browser | CPU, WebAssembly SIMD, Web Audio, workers and enough memory for the model and audio | [Open Studio](https://mttcn83.github.io/pico-scribe/try/) |
 | Offline browser | Same browser features, local HTML and file access | [Download the v1.0.1 ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) |
+| Benchmark kit | Windows x64. The CPU check works without a GPU. CUDA tests require compute capability 12.0 | [Extract and run](quickcheck/) |
+| App SDK (experimental) | Prebuilt for Windows x64 and Android ARM64 (API 29+) | [Download and integrate](sdk/) |
 | Native CLI and Python | Windows x64, Python 3.12, NVIDIA driver and compute capability **12.0** | [Install the native runtime](#native-setup) |
 
 ## Browser and microphone

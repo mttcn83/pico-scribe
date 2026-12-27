@@ -2,9 +2,17 @@
 
 The SDK is experimental on all platforms. Its API may change. Test on your target hardware before shipping.
 
+## Use a prebuilt library
+
+1. Extract the [experimental SDK ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) ([SHA-256](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip.sha256)). It includes both libraries, the C header and the Android Java binding.
+2. Extract [Pico-Scribe.zip](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) separately. Copy its `Nano.bin` into your app's private storage. If you already have that model, reuse it.
+3. On **Windows x64**, load `windows-x64/pico_scribe.dll` and include `native/pico_scribe.h`. On **Android ARM64** with minSdk 29+, merge the contents of `android/` into `app/src/main/`. Keep the folder structure. You can skip the generation and compiler commands below.
+
+For a quick Windows test without writing code, [download the benchmark kit](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip), extract it, open **Run benchmark.cmd** and press **1**.
+
 Transcribe short English utterances in a native app. The SDK builds the portable recognizer as C11 with a C ABI. It uses the same `Nano.bin` as the browser, runs offline, and has no Python, browser or CUDA dependency at runtime. The [CUDA benchmarks](../BENCHMARKS.md) apply to a separate engine.
 
-## Get the weights
+## Get the weights from a source checkout
 
 From the repository root with Python 3.11 or later, run `python setup_model.py --browser-only`. It checks the [release hashes](../release.json) and puts the model at `runtime/portable/Nano.bin`. The model is separate from the library.
 

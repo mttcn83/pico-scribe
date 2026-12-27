@@ -1,0 +1,67 @@
+Pico Scribe | Windows benchmark kit
+===================================
+
+1. Extract the entire ZIP to a short, writable folder such as C:\Pico.
+2. Close games and other GPU jobs. Double-click Run benchmark.cmd.
+3. Press 1, 2 or 3. Results are saved in a new folder inside Results.
+   Open Summary.txt to see your numbers. Rerunning keeps previous results.
+
+You need Windows x64 and internet access for initial setup. The kit downloads
+Python 3.12 and prebuilt packages in its files folder. No compiler, Git or
+administrator access is needed. Keep the extracted folder in place after setup.
+For a fresh install, extract a new copy. Do not run directly inside the ZIP.
+
+1   CPU check
+    Transcribes three short clips with the experimental SDK. Summary.txt shows
+    what it heard next to the reference. This is a quick compatibility check.
+
+2   Pico Scribe CUDA benchmark
+    Runs the original timing code twice on 256 recordings. This reproduces
+    the test behind the 177.76x measurement. That figure was measured on an
+    RTX 5060 Laptop GPU. Other PCs and even repeated runs can differ.
+
+3   Compare five models
+    Runs the two Pico Scribe passes, the four comparison models and a final
+    single pass of Pico Scribe. Compare the single-pass figures to each other.
+    This downloads PyTorch and about 9.3 GB of reference model weights to
+    the standard Hugging Face cache if missing. Allow 25 GB of free space.
+    For 1 or 2, allow 2 GB. First setup can take longer than the actual test.
+
+Tests 2 and 3 require an NVIDIA GPU with compute capability 12.0 as the
+primary device and a working NVIDIA driver. If the GPU is unsupported, use 1.
+
+Reading your result
+-------------------
+2x real time means one minute of audio takes 30 seconds. RTF is the inverse.
+WER counts missing, extra and incorrect words. Lower is better. Latency is
+the time for one complete recording. Sampled GPU memory can miss brief peaks.
+The 256 clips are split evenly between clean and more difficult audiobook
+recordings. The seven-dataset Open ASR study is separate.
+
+All tests use public clips. They never access your microphone or send results.
+The GPU check includes the same warmup, file order, normalization and scoring
+as the published protocol. The first run needs GitHub, Astral and PyPI.
+Test 3 also uses PyTorch and Hugging Face. Reuse the same folder to avoid
+downloading installed components again. For network errors check access to
+those sites. For a checksum failure extract a new copy.
+
+To try your own recording, open https://mttcn83.github.io/pico-scribe/try/
+and choose Open audio. Browser speed uses a different engine.
+
+Sources and notices
+-------------------
+https://github.com/mttcn83/pico-scribe/tree/main/quickcheck
+Pico Scribe contributions by mttcn83 are CC BY-NC 4.0. See files/LICENSE,
+files/runtime/NOTICES.txt and files/licenses/Apache-2.0.txt.
+
+The 257 clips and references in files/recordings are from the LibriSpeech
+ASR corpus by Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur,
+derived from LibriVox audiobooks. Source https://www.openslr.org/12/
+Licensed separately under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Audio is unchanged. Selected references are trimmed and lowercased.
+Mirror https://huggingface.co/datasets/openslr/librispeech_asr
+Revision 71cacbfb7e2354c4226d01e70d77d5fca3d04ba1. Exact file hashes are
+in files/benchmarks/utterances.csv.
+
+uv 0.14.0 is included under the MIT license in files/licenses/uv-MIT.txt.
+https://github.com/astral-sh/uv/releases/tag/0.14.0

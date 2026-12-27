@@ -4,7 +4,9 @@ On-device English speech recognition with a **312 MB model**. The native CUDA en
 
 [Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
 
-**[App SDK (experimental)](sdk/)** · Embed Pico Scribe in C, C++, Kotlin or Java. The native CPU library works without a GPU. Android ARM64 builds can offload encoder projections to supported accelerators and GPUs.
+**[App SDK (experimental)](sdk/)** · [Download prebuilt libraries](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) for Windows x64 and Android ARM64. Use `Nano.bin` from the offline ZIP. The SDK runs on CPU and supports partial offload on compatible Android devices.
+
+**[Run a benchmark on Windows](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip)** · Extract the ZIP, double-click **Run benchmark.cmd** and choose a test. The kit sets up its own Python environment and saves a plain-language summary. [Which test should I use?](quickcheck/)
 
 **Studio v1.0.1** adds [live speed and memory readings](USAGE.md#reading-the-live-meters). The benchmarks below were measured on v1.0.0.
 
@@ -22,7 +24,7 @@ Each engine transcribed the same 256 LibriSpeech recordings once on the same lap
 
 Pico Scribe uses custom CUDA kernels. The other models ran in Transformers with BF16 inference. Model files include the native 18.6 MB ranking index for Pico Scribe. RAM is the peak process working set. GPU samples can miss short spikes. WER is word error rate on these 256 files. All sizes use decimal MB.
 
-[Latency, real-time factor and protocol](BENCHMARKS.md) · [Reproduce the comparison](benchmarks/README.md) · [Raw figures](benchmarks/performance.json)
+[Latency and scoring](BENCHMARKS.md) · [Repeat the comparison](quickcheck/) · [Command-line instructions](benchmarks/README.md) · [Raw figures](benchmarks/performance.json)
 
 ## Accuracy
 

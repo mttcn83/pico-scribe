@@ -20,6 +20,8 @@ Scribe made 136 word edits against 4,965 words. Stock Nano made 140, full Cohere
 
 ## Reproduce the measurement
 
+For a guided run on Windows x64, use the [benchmark kit](../quickcheck/). It includes the original 257 recordings and verifies their hashes. Press **2** for the headline test or **3** for the full comparison. The manual procedure below starts from the upstream data shards.
+
 The GPU run is optional. It targets Windows x64, an NVIDIA driver, a compute capability 12.0 GPU and Python 3.12. The test machine had an RTX 5060 Laptop GPU, an Intel Core i7-14650HX and Windows 11. We used PyTorch 2.14.1+cu130 and Transformers 5.27.1. The reference checkpoints total about 9.3 GB and the three dataset shards add about 1.15 GB before framework installation.
 
 Run these PowerShell commands from a fresh checkout of [Pico Scribe](https://github.com/mttcn83/pico-scribe) at tag `v1.0.0`. Use a new data folder and a new results folder outside the checkout.

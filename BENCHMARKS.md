@@ -1,5 +1,7 @@
 # Pico Scribe performance
 
+**[Download the Windows x64 benchmark kit](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip)**. Extract it, open **Run benchmark.cmd** and press **2** for the two-pass timing below or **3** for the five-model table. Both need an NVIDIA GPU with compute capability 12.0. [Instructions and sample sizes](quickcheck/)
+
 The native CUDA engine processed **3,593.24 seconds of audio in 20.21 seconds**, or **177.76× real time**. This two-pass measurement covers 512 file transcriptions with the model loaded. RTF was 0.005626 and median latency was 34.31 ms per file.
 
 ## Matched comparison
