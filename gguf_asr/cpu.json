@@ -1,0 +1,44 @@
+{
+  "cohere-full-fp32": {
+    "calls": 64,
+    "timed_seconds": 87.57813714,
+    "rtfx": 4.46,
+    "rtf": 0.22429477,
+    "latency_mean_ms": 1368.408,
+    "latency_p50_ms": 1146.755,
+    "latency_p95_ms": 3084.38,
+    "passes": 2,
+    "audio_seconds_per_pass": 195.23,
+    "seconds_by_pass": [
+      48.6861,
+      38.89204
+    ],
+    "clean_errors": 3,
+    "other_errors": 2,
+    "errors": 5,
+    "words": 547,
+    "peak_process_rss_bytes": 13556142080,
+    "median_post_call_rss_bytes": 13424965632
+  },
+  "pico-scribe-large-i8": {
+    "calls": 64,
+    "timed_seconds": 34.71939098,
+    "rtfx": 11.25,
+    "rtf": 0.0889192,
+    "latency_mean_ms": 542.49,
+    "latency_p50_ms": 443.072,
+    "latency_p95_ms": 1285.14,
+    "passes": 2,
+    "audio_seconds_per_pass": 195.23,
+    "seconds_by_pass": [
+      19.03222,
+      15.68717
+    ],
+    "clean_errors": 3,
+    "other_errors": 2,
+    "errors": 5,
+    "words": 547,
+    "peak_process_rss_bytes": 2779566080,
+    "median_post_call_rss_bytes": 2667433984
+  }
+}

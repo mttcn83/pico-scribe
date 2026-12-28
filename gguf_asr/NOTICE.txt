@@ -1,0 +1,33 @@
+Pico Scribe and Pico Scribe Large · GGUF beta 1
+Copyright 2026 mttcn83
+https://github.com/mttcn83/pico-scribe
+
+Original packaging, modifications, new runtime code and documentation by
+mttcn83 are offered under CC BY-NC 4.0 where copyright applies. The complete
+terms appear in LICENSE. Please credit the project, link the license and
+indicate any changes. https://creativecommons.org/licenses/by-nc/4.0/
+
+Cohere Labs supplies the original models and tokenizers under Apache 2.0.
+The original rights and license for those materials remain in effect.
+See licenses/Apache-2.0.txt. The noncommercial condition applies only to
+original project contributions. No endorsement by Cohere is implied.
+
+Pico Scribe
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+d99838e261282b5198596c33d7a106ca66230ff0
+The v1.0.1 SDK model has been packaged into 26 GGUF tensors with tokenizer
+and layout metadata. Its mixed-precision storage is unchanged. See also
+runtime/NOTICES.txt for the original Pico Scribe adaptations.
+
+Pico Scribe Large
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0
+e7a14c47621a0b2f905fe22e42f601ac0e218201
+Converted the full speech model to a transcription-only representation.
+The alignment head is omitted. Linear, pointwise convolution and vocabulary
+weights use tiled per-output signed eight-bit quantization. Input and output
+vocabulary weights share storage. The tokenizer and processor configuration
+are bundled for offline use. No additional speech training is claimed.
+
+The CPU screen uses LibriSpeech by Vassil Panayotov, Guoguo Chen, Daniel
+Povey and Sanjeev Khudanpur, CC BY 4.0. https://www.openslr.org/12/
+No recordings or reference transcripts are distributed with this beta.
