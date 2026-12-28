@@ -24,12 +24,13 @@
     <a class="brand" href="./"><img src="scribe.svg" width="44" height="39" alt="">Pico Scribe</a>
     <nav aria-label="Main">
       <a href="#compare">Benchmarks</a>
+      <a href="#releases">Releases</a>
       <a href="https://github.com/mttcn83/pico-scribe/blob/main/MODEL_CARD.md">Model card</a>
       <a href="https://github.com/mttcn83/pico-scribe/blob/main/USAGE.md">Documentation</a>
     </nav>
     <div class="links">
       <a href="https://github.com/mttcn83/pico-scribe">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      <a class="download" href="https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip" aria-label="Download offline Studio, 287 MB" title="Offline Studio · 287 MB"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg>Download</a>
+      <a class="download" href="https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip" aria-label="Download offline Studio, 287 MB" title="Offline Studio · 287 MB"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg>Download</a>
     </div>
   </header>
   <main>
@@ -62,12 +63,89 @@
       </section>
     </div>
 
+    <section class="wrap releases" id="releases" aria-labelledby="versions">
+      <div class="editions">
+        <h2 id="versions">Releases</h2>
+        <p>Studio runs Stable. Both ZIPs include the offline app and a 312&nbsp;MB English model. The preview made more errors on three of seven datasets.</p>
+        <div class="edition">
+          <h3>Stable <a href="https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1">v1.0.1</a></h3>
+          <a href="https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip" aria-label="Download Stable v1.0.1 ZIP, 287 MB">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg>287 MB
+          </a>
+        </div>
+        <div class="edition">
+          <h3>Latest preview <a href="https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1">v1.1.0-preview.1</a></h3>
+          <a href="https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip" aria-label="Download preview v1.1.0-preview.1 ZIP, 287 MB">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg>287 MB
+          </a>
+        </div>
+        <p class="release-links"><a href="https://github.com/mttcn83/pico-scribe/releases">All versions</a> · <a href="https://github.com/mttcn83/pico-scribe/blob/main/channels.json">SHA-256 checksums</a></p>
+        <h3>GGUF beta for Linux</h3>
+        <p>Pico Scribe (312.5&nbsp;MB) uses the Stable weights. Pico Scribe Large (2.14&nbsp;GB) uses full Cohere Transcribe&nbsp;2.0. Both need the Pico CPU runtime.</p>
+        <p class="beta-links"><a href="https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-gguf.beta.1">Models and runtime</a> · <a href="https://github.com/mttcn83/pico-scribe/blob/v1.1.0-gguf.beta.1/gguf_asr/README.md#cpu-comparison">Large CPU results</a></p>
+      </div>
+
+      <fieldset class="match">
+        <legend>Compare Stable and Preview</legend>
+        <input id="browser" type="radio" name="test" checked aria-controls="cpu-test">
+        <label for="browser">Browser CPU</label>
+        <input id="cuda" type="radio" name="test" aria-controls="gpu-test">
+        <label for="cuda">Native CUDA</label>
+        <input id="wer" type="radio" name="test" aria-controls="accuracy-test">
+        <label for="wer">Accuracy</label>
+
+        <div id="cpu-test">
+          <table>
+            <caption>Offline transcription on two laptop efficiency cores</caption>
+            <thead><tr><th scope="col">Offline Studio</th><th scope="col">Stable</th><th scope="col">Preview</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Inference speed</th><td>1.60×</td><td>2.09×</td></tr>
+              <tr><th scope="row">Median per clip</th><td>4.33 s</td><td>3.35 s</td></tr>
+              <tr><th scope="row">Peak renderer RAM</th><td>253.62 MB</td><td>254.82 MB</td></tr>
+              <tr><th scope="row">Word errors</th><td>30</td><td>29</td></tr>
+            </tbody>
+          </table>
+          <p>Brave ran the offline decoder on two laptop efficiency cores with GPU acceleration off. Both versions transcribed the same 24 clips with 506 reference words. <a href="https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/BENCHMARKS.md#offline-browser">Browser test</a></p>
+        </div>
+        <div id="gpu-test">
+          <table>
+            <caption>Four interleaved passes per version on an RTX 5060 Laptop GPU</caption>
+            <thead><tr><th scope="col">Native engine</th><th scope="col">Stable</th><th scope="col">Preview</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Speed</th><td>177.46×</td><td>176.77×</td></tr>
+              <tr><th scope="row">Peak RAM</th><td>325.88 MB</td><td>308.65 MB</td></tr>
+              <tr><th scope="row">Sampled VRAM</th><td>270.25 MB</td><td>270.23 MB</td></tr>
+              <tr><th scope="row">Weights + index</th><td>330.94 MB</td><td>328.87 MB</td></tr>
+            </tbody>
+          </table>
+          <p>Four passes per version on the same RTX 5060 Laptop GPU. Both made 136 errors over 4,965 words. The small differences in speed and GPU memory can vary between runs. <a href="https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/BENCHMARKS.md#stable-and-latest">CUDA test</a></p>
+        </div>
+        <div id="accuracy-test">
+          <table>
+            <caption>Word error rate by Open ASR dataset, lower is better</caption>
+            <thead><tr><th scope="col">Word error rate</th><th scope="col">Stable</th><th scope="col">Preview</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Mean</th><td>5.221%</td><td>5.203%</td></tr>
+              <tr><th scope="row">AMI</th><td>7.895%</td><td>7.935%</td></tr>
+              <tr><th scope="row">Earnings22</th><td>5.170%</td><td>5.157%</td></tr>
+              <tr><th scope="row">GigaSpeech</th><td>7.279%</td><td>7.291%</td></tr>
+              <tr><th scope="row">SPGISpeech</th><td>3.185%</td><td>3.167%</td></tr>
+              <tr><th scope="row">URGENT 2024</th><td>8.514%</td><td>8.396%</td></tr>
+              <tr><th scope="row">Monsoon English</th><td>2.885%</td><td>2.850%</td></tr>
+              <tr><th scope="row">VoxPopuli</th><td>1.620%</td><td>1.625%</td></tr>
+            </tbody>
+          </table>
+          <p>Lower is better. The CUDA preview made 135 fewer errors overall but more on AMI, GigaSpeech and VoxPopuli. The change in mean error rate is within sampling uncertainty. <a href="https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/OPEN_ASR.md">Scoring and intervals</a></p>
+        </div>
+      </fieldset>
+    </section>
+
     <section class="wrap" id="compare">
       <div class="section-title">
         <h2>GPU benchmarks</h2>
         <a href="https://github.com/mttcn83/pico-scribe/blob/main/BENCHMARKS.md">Full results<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
-      <p>One pass per engine on the same 256 LibriSpeech recordings and the same laptop.</p>
+      <p>One pass per engine on the same 256 LibriSpeech recordings. These results and the two-pass figures above use Pico Scribe v1.0.0 on an RTX 5060 Laptop GPU.</p>
       <label class="metric" hidden>Compare by
         <select id="metric" aria-controls="results">
           <option value="2">Speed</option>
@@ -121,7 +199,7 @@
         <h3>Browser</h3>
         <p><a href="try/">Open Studio</a> and press <strong>Load model</strong>. Your browser verifies the download and can keep a local copy. Recordings and transcripts stay on your device.</p>
         <h3>Offline</h3>
-        <p><a href="https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip">Download the 287 MB ZIP</a> and extract it. Open <strong>Pico Scribe.html</strong> and select the included <strong>Nano.bin</strong>.</p>
+        <p><a href="https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip">Download the 287 MB ZIP</a> and extract it. Open <strong>Pico Scribe.html</strong> and select the included <strong>Nano.bin</strong>.</p>
         <h3>Native CUDA</h3>
         <p>Follow the <a href="https://github.com/mttcn83/pico-scribe/blob/main/USAGE.md">Windows setup and Python examples</a>. The bundled kernel targets NVIDIA GPUs with compute capability 12.0.</p>
       </div>

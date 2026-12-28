@@ -6,6 +6,7 @@
 |:--|:--|:--|
 | [Stable](https://github.com/mttcn83/pico-scribe/tree/stable) | [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) | Default for the browser demo and installer. [Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) |
 | [Latest](https://github.com/mttcn83/pico-scribe/tree/latest) | [v1.1.0-preview.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-preview.1) | Public encoder fine-tune and CPU runtime preview. [Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.1.0-preview.1/Pico-Scribe.zip) |
+| [GGUF beta](https://github.com/mttcn83/pico-scribe/tree/v1.1.0-gguf.beta.1/gguf_asr) | [beta 1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.1.0-gguf.beta.1) | Pico Scribe (312.5 MB) and Pico Scribe Large (2.14 GB). Requires the included Pico CPU runtime. [Installation and measurements](https://github.com/mttcn83/pico-scribe/blob/v1.1.0-gguf.beta.1/gguf_asr/README.md) |
 
 Latest averaged 5.203% WER versus 5.221% for Stable. It made more word errors on AMI (+33), GigaSpeech (+46), VoxPopuli (+1). See the [seven-split comparison](https://github.com/mttcn83/pico-scribe/blob/v1.1.0-preview.1/OPEN_ASR.md) before switching. [Channel manifest and checksums](channels.json)
 
