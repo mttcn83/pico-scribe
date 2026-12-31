@@ -4,6 +4,12 @@
 
 The [stable download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current stable checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
+## [Desktop 1.0.0](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.0.0) · 2026-12-31
+
+The Linux x86-64 archive includes the stable weights, CPU library, ranking index and CUDA kernel. The launcher selects the backend at startup. Run it without a filename to open the local Studio, or pass recordings to write transcripts to standard output. [CLI and Python examples](pico_scribe/)
+
+Desktop is versioned separately. The stable v1.0.1 checkpoint, public preview, GGUF beta and browser downloads are unchanged.
+
 ## [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) · 2026-12-27
 
 Studio now shows [speed and memory during transcription](USAGE.md#reading-the-live-meters). Speed counts unique audio once and includes time spent on repeated previews. Browser sessions show WebAssembly linear memory. Native Windows sessions show the server process working set.

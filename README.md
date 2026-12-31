@@ -2,6 +2,8 @@
 
 ## Downloads
 
+**[Desktop for Linux x86-64](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.0.0)** · Transcribe files with a command, use the Python API or open the microphone in Studio. Includes the stable v1.0.1 model and a prebuilt CPU library. Compatible NVIDIA GPUs use CUDA automatically. [Installation and examples](pico_scribe/)
+
 | Channel | Version | Use |
 |:--|:--|:--|
 | [Stable](https://github.com/mttcn83/pico-scribe/tree/stable) | [v1.0.1](https://github.com/mttcn83/pico-scribe/releases/tag/v1.0.1) | Default for the browser demo and installer. [Offline ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) |
@@ -54,7 +56,7 @@ To work offline, extract [Pico-Scribe.zip](https://github.com/mttcn83/pico-scrib
 
 ## Run the CUDA engine
 
-The precompiled native kernel targets Windows x64, an NVIDIA driver and compute capability 12.0. We tested Python 3.12 and an RTX 5060 Laptop GPU. Start in PowerShell with Git and Python installed.
+The Windows instructions below require Windows x64, an NVIDIA driver and compute capability 12.0. We tested Python 3.12 and an RTX 5060 Laptop GPU. Start in PowerShell with Git and Python installed.
 
 ```powershell
 git clone https://github.com/mttcn83/pico-scribe.git

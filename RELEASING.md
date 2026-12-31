@@ -52,3 +52,16 @@ For a homepage layout fix between releases, add `-f homepage=true` to the dispat
 ## Restoring an earlier version
 
 Select a verified previous release, make it latest with `gh release edit <tag> --latest`, then dispatch `pages.yml` with that same checkpoint. Check the site and download again. Leave existing tags in place. For a local rollback use a [separate worktree](CHANGELOG.md#rollback).
+
+## Desktop packages
+
+Desktop has its own tags, beginning with `desktop-v1.0.0`. It uses the v1.0.1 release files and keeps the stable model download and channel manifest unchanged. Build the Linux archive on a clean x86-64 Linux checkout with GCC and Python 3.12.
+
+```sh
+python setup_model.py
+python -m pico_scribe.build
+python -m unittest pico_scribe.test_desktop
+python -m pico_scribe.package
+```
+
+Before packaging, put the verified stable `Pico-Scribe.zip` in `runtime/` alongside `ranker.bin`. The package command checks these assets, the installed weights and the original release evidence. Test the extracted launcher on CPU and CUDA, the CLI on pinned audio, and Studio on loopback. Check the archive for unexpected files, private paths and credentials. Publish the tarball and matching checksum from `dist/` as a separate GitHub release with `--latest=false`. Verify that the standard latest download still points to the stable model tag.
