@@ -1,4 +1,32 @@
 // Appended to the portable core by generate.py. Its workspaces are shared.
+#ifdef _WIN32
+// Drop the core's dimension macros before including Windows structure names.
+#undef D
+#undef S
+#undef T
+#undef M
+#undef H
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdlib.h>
+#endif
+
+static FILE *ps_open(const char *path) {
+#ifdef _WIN32
+    int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
+    if (!count) return NULL;
+    wchar_t *wide = malloc((size_t)count * sizeof(*wide));
+    if (!wide) return NULL;
+    FILE *file = NULL;
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, count))
+        file = _wfopen(wide, L"rb");
+    free(wide);
+    return file;
+#else
+    return fopen(path, "rb");
+#endif
+}
+
 static atomic_flag ps_busy = ATOMIC_FLAG_INIT;
 static atomic_int ps_last;
 
@@ -80,7 +108,7 @@ int pico_scribe_transcribe(const char *model_path, const float *pcm,
         samples > PICO_SCRIBE_MAX_SAMPLES) return PICO_SCRIBE_INVALID;
     if (atomic_flag_test_and_set(&ps_busy)) return PICO_SCRIBE_BUSY;
     ps_offload = 0;
-    FILE *file = fopen(model_path, "rb");
+    FILE *file = ps_open(model_path);
     int status = file ? ps_run(file, pcm, samples, text, capacity) : PICO_SCRIBE_MODEL;
     if (file) fclose(file);
     ps_release_plans();

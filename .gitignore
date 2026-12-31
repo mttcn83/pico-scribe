@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 /dist/
+/pico_scribe/_generated/
 /release/
 *.bin
 *.wav

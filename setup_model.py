@@ -94,6 +94,9 @@ def install(directory=None, browser_only=False, *, build_studio=True):
         return
     for script in (PORTABLE / "source/build.py", RUNTIME / "build_studio.py"):
         subprocess.run([sys.executable, "-B", "-X", "utf8", script], check=True)
+    if not browser_only:
+        from pico_scribe.build import bindings
+        bindings()
     print(f"Pico Scribe {VERSION} is ready. Open", PORTABLE / "Pico Scribe.html")
 
 

@@ -32,6 +32,7 @@ enum {
 #endif
 
 /* Synchronous, one utterance at a time. Supply a verified local Nano.bin
+ * path (UTF-8 on Windows, filesystem encoding elsewhere)
  * and normalized mono 16 kHz floats. The caller owns all buffers. Capacity
  * includes the UTF-8 terminator. On error a writable output is cleared.
  * No arguments may overlap. See sdk/README.md for the model and license. */
