@@ -18,7 +18,7 @@ On-device English speech recognition with a **312 MB model**. The native CUDA en
 
 [Try in browser](https://mttcn83.github.io/pico-scribe/try/) · [Download offline ZIP (287 MB)](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) · [CUDA setup](#run-the-cuda-engine) · [CLI and Python](USAGE.md) · [Model card](MODEL_CARD.md)
 
-**[App SDK (experimental)](sdk/)** · [Download prebuilt libraries](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) for Windows x64 and Android ARM64. Use `Nano.bin` from the offline ZIP. The SDK runs on CPU and supports partial offload on compatible Android devices.
+**[App SDK (experimental)](sdk/)** · [Download prebuilt libraries](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) for Windows x64 and Android ARM64. Download the [stable model](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Nano.bin) ([SHA-256](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/SHA256SUMS)) or run `python setup_model.py --sdk-only` from this checkout. The SDK runs on CPU and supports partial offload on compatible Android devices.
 
 **[Run a benchmark on Windows](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip)** · Extract the ZIP, double-click **Run benchmark.cmd** and choose a test. The kit sets up its own Python environment and saves a plain-language summary. [Which test should I use?](quickcheck/)
 

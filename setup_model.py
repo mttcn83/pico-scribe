@@ -1,4 +1,4 @@
-"""Install verified model assets and generate the offline HTML files. Python 3.11+."""
+"""Install verified model assets for Studio or the native SDK. Python 3.11+."""
 
 import argparse
 import hashlib
@@ -64,6 +64,17 @@ def get_asset(name, path, directory):
         copy_verified(response, path, expected)
 
 
+def install_sdk(directory=None):
+    """Install only the model consumed by the portable C library."""
+    model = PORTABLE / "Nano.bin"
+    expected = MANIFEST["files"][model.name]
+    if model.is_symlink() or (model.exists() and not matches(model, expected)):
+        raise FileExistsError(f"Move the existing file or link before installing: {model}")
+    if not model.exists():
+        get_asset(model.name, model, directory)
+    print(f"Verified Pico Scribe {VERSION} SDK model:", model)
+
+
 def install(directory=None, browser_only=False, *, build_studio=True):
     model = PORTABLE / "Nano.bin"
     ranking = RUNTIME / "ranker.bin"
@@ -105,8 +116,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "--from-dir", type=Path, help="Use local release files instead of GitHub."
     )
-    parser.add_argument(
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument(
+        "--sdk-only", action="store_true", help="Fetch just Nano.bin for native apps."
+    )
+    target.add_argument(
         "--browser-only", action="store_true", help="Skip the CUDA-only ranking index."
     )
     args = parser.parse_args()
-    install(args.from_dir, args.browser_only)
+    if args.sdk_only:
+        install_sdk(args.from_dir)
+    else:
+        install(args.from_dir, args.browser_only)

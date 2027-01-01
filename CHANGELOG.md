@@ -4,6 +4,12 @@
 
 The [stable download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current stable checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
+## Stable model download · 2027-01-01
+
+SDK users can [download Nano.bin directly](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Nano.bin) or run `python setup_model.py --sdk-only` from the current main branch. The installer checks the file before use and skips the Studio build. [Offline setup and checksum](sdk/README.md#verify-the-stable-model)
+
+The file contains the original v1.0.1 weights. The checkpoint, runtime and benchmark results are unchanged.
+
 ## [Desktop 1.0.0](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.0.0) · 2026-12-31
 
 The Linux x86-64 archive includes the stable weights, CPU library, ranking index and CUDA kernel. The launcher selects the backend at startup. Run it without a filename to open the local Studio, or pass recordings to write transcripts to standard output. [CLI and Python examples](pico_scribe/)

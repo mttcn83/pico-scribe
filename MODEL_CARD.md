@@ -33,7 +33,7 @@ The native ranker uses [LibriSpeech language resources](https://www.openslr.org/
 | File | Bytes | Purpose |
 |---|---:|---|
 | `Pico-Scribe.zip` | [See manifest](release.json) | Versioned offline Studio, compressed weights, instructions and notices |
-| `Nano.bin` | 312,306,176 | Shared weights extracted from the archive |
+| [`Nano.bin`](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Nano.bin) | 312,306,176 | Stable weights for the SDK, identical to the file in the offline ZIP. [Verify SHA-256](sdk/README.md#verify-the-stable-model) |
 | `ranker.bin` | 18,635,962 | Additional native ranking data |
 
 The installed native model files total **330,942,138 bytes**, excluding code, tokenizer, dependencies and caches. The archive already includes the weights. [Release metadata](release.json) records the expected length and SHA-256 of each file.

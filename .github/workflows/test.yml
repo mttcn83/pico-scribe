@@ -39,6 +39,7 @@ jobs:
           clang -std=c11 -O3 -fno-strict-aliasing -ffp-contract=off -fno-math-errno \
             -Wall -Wextra -Werror -fPIC -shared dist/sdk/pico_scribe.c -lm -o dist/libpico_scribe.so
           python sdk/test.py dist/libpico_scribe.so
+          python -m unittest sdk.test_install -v
       - name: Test microphone processing, alignment and live transcript stability
         run: node --test runtime/studio/*.test.mjs
       - name: Validate the release manifest, timing reports and regression checks

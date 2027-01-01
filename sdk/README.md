@@ -5,16 +5,32 @@ The SDK is experimental on all platforms. Its API may change. Test on your targe
 ## Use a prebuilt library
 
 1. Extract the [experimental SDK ZIP](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip) ([SHA-256](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-SDK-Experimental-c3aba01.zip.sha256)). It includes both libraries, the C header and the Android Java binding.
-2. Extract [Pico-Scribe.zip](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe.zip) separately. Copy its `Nano.bin` into your app's private storage. If you already have that model, reuse it.
+2. Download [Nano.bin](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Nano.bin) and [verify it](#verify-the-stable-model) before copying it into your app's private storage. If you have the v1.0.1 offline ZIP, its `Nano.bin` is identical.
 3. On **Windows x64**, load `windows-x64/pico_scribe.dll` and include `native/pico_scribe.h`. On **Android ARM64** with minSdk 29+, merge the contents of `android/` into `app/src/main/`. Keep the folder structure. You can skip the generation and compiler commands below.
 
 For a quick Windows test without writing code, [download the benchmark kit](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Pico-Scribe-Benchmarks-Windows-x64.zip), extract it, open **Run benchmark.cmd** and press **1**.
 
 Transcribe short English utterances in a native app. The SDK builds the portable recognizer as C11 with a C ABI. It uses the same `Nano.bin` as the browser, runs offline, and has no Python, browser or CUDA dependency at runtime. The [CUDA benchmarks](../BENCHMARKS.md) apply to a separate engine.
 
+## Verify the stable model
+
+The v1.0.1 model is 312,306,176 bytes. The preview uses the same filename and size with different weights. Compare the SHA-256 with the `Nano.bin` entry in the [stable checksums](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/SHA256SUMS).
+
+```text
+e04e5a620a9a0221a4cc705612fee4c48c8a457712b6fafc17f7c75d85d5abd9
+```
+
+On Linux, run `sha256sum Nano.bin`. On macOS, use `shasum -a 256 Nano.bin`. In PowerShell, use `Get-FileHash Nano.bin -Algorithm SHA256`.
+
 ## Get the weights from a source checkout
 
-From the repository root with Python 3.11 or later, run `python setup_model.py --browser-only`. It checks the [release hashes](../release.json) and puts the model at `runtime/portable/Nano.bin`. The model is separate from the library.
+With Python 3.11 or later, run this from the root of the current `main` checkout.
+
+```sh
+python setup_model.py --sdk-only
+```
+
+This installs just `runtime/portable/Nano.bin` and verifies its size and SHA-256 against [release.json](../release.json). It reuses a verified copy and refuses to overwrite different weights. For an offline install, add `--from-dir PATH` pointing to a directory containing `Nano.bin`. No HTML build or CUDA index is needed for the native library.
 
 Install the verified file in private app storage. Check its SHA-256 against the pinned manifest after any download or update. The inference call checks file size and reads, **not authenticity**. Use only a trusted model, and keep it unchanged during a call.
 
