@@ -4,6 +4,13 @@
 
 The [stable download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current stable checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
+## [Desktop 1.1.0](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.1.0) · 2027-01-01
+
+- Save timed phrases as SRT, WebVTT or JSON. Python callers can iterate over `Transcriber.segments(path)`.
+- Read the first audio track of a local video or phone memo with an optional FFmpeg installation. [Commands and timing limits](pico_scribe/README.md#captions-and-media)
+
+Desktop uses the same stable v1.0.1 weights. The browser, native inference engines and model channels are unchanged.
+
 ## Stable model download · 2027-01-01
 
 SDK users can [download Nano.bin directly](https://github.com/mttcn83/pico-scribe/releases/download/v1.0.1/Nano.bin) or run `python setup_model.py --sdk-only` from the current main branch. The installer checks the file before use and skips the Studio build. [Offline setup and checksum](sdk/README.md#verify-the-stable-model)

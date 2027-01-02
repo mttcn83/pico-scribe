@@ -11,7 +11,7 @@ import setup_model
 from . import build
 
 ROOT = setup_model.ROOT
-NAME = "Pico-Scribe-Desktop-1.0.0-linux-x86_64"
+NAME = "Pico-Scribe-Desktop-1.1.0-linux-x86_64"
 
 
 def package():
