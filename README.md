@@ -2,7 +2,7 @@
 
 ## Downloads
 
-**[Desktop for Linux x86-64](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.1.0)** · Export SRT, WebVTT or timestamped JSON from recordings and videos. Use the CLI, the Python API or the microphone in Studio. Video and M4A input require FFmpeg. Includes the stable v1.0.1 model and a prebuilt CPU library. Compatible NVIDIA GPUs use CUDA automatically. [Installation and examples](pico_scribe/)
+**[Desktop for Linux x86-64](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.2.0)** · Choose an audio track or a time range. Export SRT, WebVTT or JSON with the original timestamps. Use the CLI, the Python API or the microphone in Studio. Video and M4A input require FFmpeg. Includes the stable v1.0.1 model and a prebuilt CPU library. Compatible NVIDIA GPUs use CUDA automatically. [Installation and examples](pico_scribe/)
 
 | Channel | Version | Use |
 |:--|:--|:--|

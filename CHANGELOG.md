@@ -4,6 +4,13 @@
 
 The [stable download](https://github.com/mttcn83/pico-scribe/releases/latest/download/Pico-Scribe.zip) follows the current stable checkpoint. Each numbered release preserves the matching source, CUDA engine, ranking index, offline build, manifest and checksums. Use a versioned link to pin an experiment.
 
+## [Desktop 1.2.0](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.2.0) · 2027-01-02
+
+- Transcribe a time range with `--start` and `--end`. Subtitle and JSON timestamps stay on the source timeline.
+- Inspect audio streams with `--list-tracks` and choose one with `--audio-track`. The first track remains the default.
+
+[CLI and Python examples](pico_scribe/README.md#time-ranges-and-audio-tracks). Desktop still uses stable v1.0.1.
+
 ## [Desktop 1.1.0](https://github.com/mttcn83/pico-scribe/releases/tag/desktop-v1.1.0) · 2027-01-01
 
 - Save timed phrases as SRT, WebVTT or JSON. Python callers can iterate over `Transcriber.segments(path)`.
