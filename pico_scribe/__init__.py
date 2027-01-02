@@ -76,21 +76,22 @@ class Transcriber:
         if get_ident() != self._thread:
             raise RuntimeError("Use this transcriber on the thread that created it")
 
-    def __call__(self, path):
+    def __call__(self, path, *, start=0, end=None, audio_track=1):
         self._check_thread()
-        from .media import audio_chunks
+        from .media import Selection, audio_chunks
 
-        with closing(audio_chunks(path)) as blocks:
+        selection = Selection.from_seconds(start, end, audio_track)
+        with closing(audio_chunks(path, selection)) as blocks:
             parts = (self.transcribe_pcm(audio) for audio in blocks)
             return " ".join(text for text in parts if text)
 
-    def segments(self, path):
+    def segments(self, path, *, start=0, end=None, audio_track=1):
         """Yield timed speech segments. Keep this instance open during iteration."""
         from .captions import segments
         self._check_thread()
         if self._engine is None:
             raise RuntimeError("This transcriber is closed")
-        return segments(self, path)
+        return segments(self, path, start=start, end=end, audio_track=audio_track)
 
     def transcribe_pcm(self, pcm):
         self._check_thread()

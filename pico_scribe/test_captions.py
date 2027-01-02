@@ -108,3 +108,59 @@ class CaptionsTest(unittest.TestCase):
         video.write_bytes(b"invalid")
         with self.assertRaisesRegex(ValueError, "decode"):
             list(media.audio_chunks(video))
+
+    def test_ranges_keep_source_time(self):
+        # Frames begin every 20 ms from 2250 ms. The frame at 2990 ms
+        # includes speech and gets 120 ms of lead-in.
+        cues = list(captions.segments(self.asr, self.path, start=2.25, end=3.375))
+        self.assertEqual(cues, [Segment(2870, 3375, "one two")])
+        self.assertEqual(list(captions.segments(self.asr, self.path, end=.5)), [])
+        self.assertEqual(list(captions.segments(self.asr, self.path, start=3)),
+                         [Segment(3000, 4000, "one two")])
+        with self.assertRaisesRegex(ValueError, "No audio"):
+            list(captions.segments(self.asr, self.path, start=5))
+
+    def test_bad_ranges_and_tracks(self):
+        for args in (dict(start=-1), dict(end=float("nan")), dict(start=float("inf")),
+                     dict(end=0), dict(start=1, end=1.00001), dict(start=1, end=.5),
+                     dict(audio_track=True), dict(audio_track=1.5), dict(audio_track=0),
+                     dict(audio_track=2)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                list(captions.segments(self.asr, self.path, **args))
+        self.asr.transcribe_pcm.assert_not_called()
+
+    def test_native_range_stereo_and_block_boundary(self):
+        data = np.zeros((43 * 44100, 2), dtype=np.float32)
+        data[41 * 44100:, 1] = .5
+        sf.write(self.path, data, 44100)
+        self.assertEqual(media.audio_tracks(self.path)[0]["channels"], 2)
+        sel = media.Selection.from_seconds(start=2.25, end=42.25)
+        blocks = list(media.audio_chunks(self.path, sel))
+        self.assertEqual(len(blocks), 2)
+        self.assertEqual(sum(map(len, blocks)), 40 * 16000)
+        self.assertAlmostEqual(float(blocks[-1][-8000]), .25, places=4)
+        cues = list(captions.segments(self.asr, self.path, start=2.25, end=42.25))
+        self.assertEqual(len(cues), 1)
+        self.assertAlmostEqual(cues[0].start_ms, 40880, delta=25)
+        self.assertEqual(cues[0].end_ms, 42250)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg unavailable")
+    def test_two_tracks_and_seek(self):
+        video = self.root / "- both.mka"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(self.path),
+                        "-map", "0:a", "-map", "0:a", "-filter:a:0", "volume=0",
+                        "-metadata:s:a:1", "language=eng", "-c:a", "flac", str(video)], check=True)
+        tracks = media.audio_tracks(video)
+        self.assertEqual([t["track"] for t in tracks], [1, 2])
+        self.assertEqual(tracks[1]["language"], "eng")
+        self.assertEqual(list(captions.segments(self.asr, video)), [])
+        sel = media.Selection.from_seconds(2.25, 3.375, 2)
+        np.testing.assert_array_equal(np.concatenate(list(media.audio_chunks(video, sel))),
+                                      self.samples[36000:54000])
+        self.assertEqual(list(captions.segments(self.asr, video, start=2.25, end=3.375, audio_track=2)),
+                         [Segment(2870, 3375, "one two")])
+        with self.assertRaisesRegex(ValueError, "track 3"):
+            captions.save(video, captions.segments(self.asr, video, audio_track=3), "json")
+        self.assertFalse(list(self.root.glob("*.json")))
+        with self.assertRaisesRegex(ValueError, "No audio"):
+            list(captions.segments(self.asr, video, start=80))

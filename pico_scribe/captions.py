@@ -12,9 +12,8 @@ import textwrap
 
 import numpy as np
 
-from .media import audio_chunks
+from .media import RATE, Selection, audio_chunks
 
-RATE = 16000
 FRAME = 320
 LIMIT = 8 * RATE
 
@@ -50,9 +49,10 @@ def _regions(samples):
         yield first * FRAME, min(len(samples), last * FRAME)
 
 
-def segments(asr, path):
-    offset = 0
-    with closing(audio_chunks(path)) as blocks:
+def segments(asr, path, *, start=0, end=None, audio_track=1):
+    selection = Selection.from_seconds(start, end, audio_track)
+    offset = selection.start_ms * 16
+    with closing(audio_chunks(path, selection)) as blocks:
         for pcm in blocks:
             for start, end in _regions(pcm):
                 text = " ".join(asr.transcribe_pcm(pcm[start:end]).split())
