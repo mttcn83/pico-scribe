@@ -1,4 +1,5 @@
 """Single native desktop entry point for Pico Scribe."""
+from contextlib import closing
 import ctypes
 import os
 from pathlib import Path
@@ -77,10 +78,19 @@ class Transcriber:
 
     def __call__(self, path):
         self._check_thread()
-        from ._generated.nano import audio_chunks
+        from .media import audio_chunks
 
-        parts = (self.transcribe_pcm(audio) for audio in audio_chunks(path))
-        return " ".join(text for text in parts if text)
+        with closing(audio_chunks(path)) as blocks:
+            parts = (self.transcribe_pcm(audio) for audio in blocks)
+            return " ".join(text for text in parts if text)
+
+    def segments(self, path):
+        """Yield timed speech segments. Keep this instance open during iteration."""
+        from .captions import segments
+        self._check_thread()
+        if self._engine is None:
+            raise RuntimeError("This transcriber is closed")
+        return segments(self, path)
 
     def transcribe_pcm(self, pcm):
         self._check_thread()

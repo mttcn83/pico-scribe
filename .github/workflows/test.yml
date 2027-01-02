@@ -91,6 +91,7 @@ jobs:
           python -m unittest discover -s evaluation/tests -v
           python -m pico_scribe.build
           python -m unittest pico_scribe.test_desktop -v
+          python -m unittest pico_scribe.test_captions -v
           python -m pico_scribe --help
           python runtime/nano.py --help
           python -m training --help

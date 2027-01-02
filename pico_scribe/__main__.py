@@ -13,7 +13,10 @@ def main():
         return studio_server.main()
 
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--save", action="store_true", help="also save a new transcript beside each file")
+    output = cli.add_mutually_exclusive_group()
+    output.add_argument("--export", choices=("srt", "vtt", "json"),
+                        help="write timed segments beside each input and print the output path")
+    output.add_argument("--save", action="store_true", help="also save a new transcript beside each file")
     cli.add_argument("files", type=Path, nargs="+")
     args = cli.parse_args()
     from . import Transcriber
@@ -24,6 +27,10 @@ def main():
         print(f"Pico Scribe · {asr.backend.upper()}", file=sys.stderr)
         for path in args.files:
             try:
+                if args.export:
+                    from .captions import save as save_captions
+                    print(save_captions(path, asr.segments(path), args.export), flush=True)
+                    continue
                 text = asr(path)
                 print(text, flush=True)
                 if args.save:
